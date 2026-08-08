@@ -1011,6 +1011,30 @@ function initSync(){
 if(typeof navigator!=="undefined"&&navigator.serviceWorker&&typeof location!=="undefined"&&location.protocol.indexOf("http")===0){
  try{navigator.serviceWorker.register("/sw.js").catch(()=>{})}catch(e){}
 }
+
+/* ---- web push: the app itself reminds you daily at 8:00 ---- */
+function pushEnabled(){try{return localStorage.getItem("fahrplan-push")==="1"}catch(e){return false}}
+function urlB64(b){const p="=".repeat((4-b.length%4)%4);const s=(b+p).replace(/-/g,"+").replace(/_/g,"/");const r=atob(s);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))}
+async function enablePush(){
+ try{
+  if(typeof Notification==="undefined"||!navigator.serviceWorker){
+   toast("📲 Auf dem iPhone: erst „Zum Home-Bildschirm hinzufügen“, dann hier aktivieren");return;
+  }
+  const perm=await Notification.requestPermission();
+  if(perm!=="granted"){toast("Ohne Erlaubnis keine Erinnerung — jederzeit über 🔔 nachholbar");return}
+  const reg=await navigator.serviceWorker.ready;
+  const kr=await fetch("/api/push/key");if(!kr.ok)throw 0;
+  const {key}=await kr.json();
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64(key)});
+  const sr=await fetch("/api/push/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(sub)});
+  if(!sr.ok)throw 0;
+  try{localStorage.setItem("fahrplan-push","1")}catch(e){}
+  toast("🔔 Aktiviert! Jeden Morgen um 8: Erinnerung + Mini-Frage");
+  if(view.name==="home")renderHome();
+ }catch(e){
+  toast("Push klappt nur auf der Railway-App — und auf iPhone nur nach „Zum Home-Bildschirm hinzufügen“");
+ }
+}
 function todayStr(){return new Date().toISOString().slice(0,10)}
 function yesterdayStr(){return new Date(Date.now()-864e5).toISOString().slice(0,10)}
 
@@ -1251,6 +1275,7 @@ function renderHome(){
   <div class="baro-bar"><div class="baro-fill" style="width:${Math.min(100,ready)}%"></div><div class="baro-goal"></div></div>
   <div class="baro-note">${ready>=60?"Über der Linie — jetzt halten bis zur Prüfung! 🔥":"Jeder Tag schiebt den Balken. 60% = bestanden."}</div></div></div>`;
  h+=`<div class="extras">
+  ${pushEnabled()?"":`<button onclick="enablePush()">🔔 Erinnerung</button>`}
   <button onclick="startPractice()">🔄 Üben</button>
   <button onclick="go('stadt')">🏙️ Stadt</button>
   <button onclick="go('review')">🧹 Fehler${due?` (${due})`:""}</button>
