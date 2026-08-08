@@ -12,7 +12,50 @@ fs.mkdirSync(DIR, { recursive: true });
 const FILE = path.join(DIR, "state.json");
 const TOKEN = process.env.SYNC_TOKEN || "";
 
+// ---- email sign-in (single owner) ----
+// First successful login CLAIMS the account; only emails in ALLOWED_EMAIL may claim it.
+const crypto = require("crypto");
+const AFILE = path.join(DIR, "auth.json");
+const ALLOWED = (process.env.ALLOWED_EMAIL || "saad@modernice.design,agha.saad22@gmail.com")
+  .toLowerCase().split(",").map(s => s.trim()).filter(Boolean);
+
+const readAuth = () => { try { return JSON.parse(fs.readFileSync(AFILE, "utf8")); } catch (e) { return null; } };
+const hashPw = (pw, salt) => crypto.scryptSync(pw, salt, 64).toString("hex");
+
+app.post("/api/auth/login", (req, res) => {
+  const email = String((req.body || {}).email || "").toLowerCase().trim();
+  const pw = String((req.body || {}).password || "");
+  const fail = (code, msg) => setTimeout(() => res.status(code).json({ error: msg }), 700);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail(400, "Bitte eine echte E-Mail-Adresse.");
+  const acct = readAuth();
+  if (!acct) {
+    if (!ALLOWED.includes(email)) return fail(403, "Diese E-Mail darf das Konto nicht anlegen.");
+    if (pw.length < 8) return fail(400, "Passwort: mindestens 8 Zeichen.");
+    const salt = crypto.randomBytes(16).toString("hex");
+    const token = crypto.randomBytes(32).toString("hex");
+    fs.writeFileSync(AFILE, JSON.stringify({ email, salt, hash: hashPw(pw, salt), token }));
+    return res.json({ token, email, created: true });
+  }
+  if (email !== acct.email) return fail(401, "Falsche E-Mail oder falsches Passwort.");
+  const h = Buffer.from(hashPw(pw, acct.salt));
+  if (h.length !== Buffer.from(acct.hash).length || !crypto.timingSafeEqual(h, Buffer.from(acct.hash)))
+    return fail(401, "Falsche E-Mail oder falsches Passwort.");
+  res.json({ token: acct.token, email: acct.email });
+});
+
+app.get("/api/auth/me", (req, res) => {
+  const acct = readAuth();
+  if (acct && req.get("x-auth") === acct.token) return res.json({ email: acct.email });
+  res.status(401).json({ error: "not signed in" });
+});
+
 function auth(req, res, next) {
+  const acct = readAuth();
+  if (acct) {
+    if (req.get("x-auth") === acct.token) return next();
+    return res.status(401).json({ error: "sign in required" });
+  }
+  // No account claimed yet: legacy SYNC_TOKEN applies if set, otherwise open (pre-signup).
   if (TOKEN && req.get("x-sync-token") !== TOKEN) return res.status(401).json({ error: "bad token" });
   next();
 }

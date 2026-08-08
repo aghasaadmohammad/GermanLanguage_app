@@ -281,6 +281,11 @@ button:focus-visible,.opt:focus-visible{outline:2px solid var(--accent);outline-
 .extras button{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:13px;color:var(--muted);font-family:inherit}
 .extras button:hover{color:var(--accent);border-color:var(--accent)}
 
+/* ---- login ---- */
+.login-input{display:block;width:100%;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:13px 14px;font:inherit;color:var(--ink);margin:10px 0}
+.login-input:focus{outline:none;border-color:var(--accent)}
+.footer-note a{color:var(--accent);text-decoration:none}
+
 /* ---- vocab tooltips ---- */
 .vw{border-bottom:1.5px dotted var(--accent);cursor:help;position:relative}
 .vw:hover::after,.vw.show::after{content:attr(data-g);position:absolute;bottom:135%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 11px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap;z-index:40;box-shadow:var(--shadow);pointer-events:none}
@@ -987,20 +992,26 @@ if(!S.mastery)S.mastery={};
 Object.keys(S.done).forEach(i=>{if(!S.mastery[i])S.mastery[i]={box:1,due:new Date().toISOString().slice(0,10),c:0,w:0}});
 save();
 function load(){const d={done:{},streak:0,last:"",mistakes:[],xp:0,bosses:{},badges:{},bestBlitz:0,sound:true,day:null,plan:{},stats:{ans:0,good:0},storySeen:{},startDate:"",mastery:{}};try{return Object.assign(d,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){return d}}
-/* ---- cross-device sync (active only when hosted with server.js) ---- */
+/* ---- cross-device sync + sign-in (active only when hosted with server.js) ---- */
 var SYNC={on:false,t:0};
+var AUTH={token:"",email:""};
+try{AUTH=Object.assign(AUTH,JSON.parse(localStorage.getItem("fahrplan-auth")||"{}"))}catch(e){}
 function save(){S.rev=Date.now();localStorage.setItem(KEY,JSON.stringify(S));syncPush()}
 
+function hdrs(json){const h={"x-auth":AUTH.token||""};if(json)h["content-type"]="application/json";return h}
 function syncPush(){
  if(!SYNC||!SYNC.on)return;
  clearTimeout(SYNC.t);
- SYNC.t=setTimeout(()=>{try{fetch("/api/state",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(S)}).catch(()=>{})}catch(e){}},1500);
+ SYNC.t=setTimeout(()=>{try{fetch("/api/state",{method:"PUT",headers:hdrs(true),body:JSON.stringify(S)}).catch(()=>{})}catch(e){}},1500);
 }
 function initSync(){
  if(typeof fetch==="undefined")return;
  if(typeof location!=="undefined"&&location.protocol==="file:")return;
  try{
-  fetch("/api/state").then(r=>{if(!r.ok)throw 0;return r.json()}).then(remote=>{
+  fetch("/api/state",{headers:hdrs(false)}).then(r=>{
+   if(r.status===401){if(!sessionStorage.getItem("fahrplan-skiplogin"))go("login");throw 0}
+   if(!r.ok)throw 0;return r.json();
+  }).then(remote=>{
    SYNC.on=true;
    if(remote&&remote.rev&&(!S.rev||remote.rev>S.rev)){
     localStorage.setItem(KEY,JSON.stringify(remote));S=load();render();
@@ -1008,6 +1019,31 @@ function initSync(){
   }).catch(()=>{});
  }catch(e){}
 }
+function renderLogin(){
+ app.innerHTML=`<div class="lesson-head" style="margin-top:40px"><div class="eyebrow">🔒 Dein Konto</div>
+ <h1 class="disp">Anmelden</h1></div>
+ <div class="block"><p>Dieses Konto gehört dir allein — Fortschritt, Sync und Erinnerungen laufen nur mit deiner E-Mail.</p>
+ <input class="login-input" id="liEmail" type="email" placeholder="E-Mail" autocomplete="email" value="${esc(AUTH.email||"")}">
+ <input class="login-input" id="liPw" type="password" placeholder="Passwort (min. 8 Zeichen)" autocomplete="current-password">
+ <div id="liMsg" style="color:var(--bad);font-size:13.5px;min-height:20px"></div>
+ <button class="cta" onclick="doLogin()">Anmelden</button>
+ <p style="color:var(--muted);font-size:12.5px">Erste Anmeldung legt dein Konto an. Danach gilt genau dieses Passwort.</p>
+ <button class="back" onclick="sessionStorage.setItem('fahrplan-skiplogin','1');go('home')">Ohne Anmeldung weiter (nur dieses Gerät)</button></div>`;
+}
+async function doLogin(){
+ const email=document.getElementById("liEmail").value,pw=document.getElementById("liPw").value;
+ const msg=document.getElementById("liMsg");msg.textContent="…";
+ try{
+  const r=await fetch("/api/auth/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,password:pw})});
+  const d=await r.json();
+  if(!r.ok){msg.textContent=d.error||"Anmeldung fehlgeschlagen";return}
+  AUTH={token:d.token,email:d.email};
+  localStorage.setItem("fahrplan-auth",JSON.stringify(AUTH));
+  toast(d.created?"✅ Konto angelegt — willkommen!":"👋 Willkommen zurück!");
+  go("home");initSync();
+ }catch(e){msg.textContent="Server nicht erreichbar — bist du auf der Railway-App?"}
+}
+function logout(){try{localStorage.removeItem("fahrplan-auth")}catch(e){}AUTH={token:"",email:""};SYNC.on=false;toast("Abgemeldet");go("home")}
 if(typeof navigator!=="undefined"&&navigator.serviceWorker&&typeof location!=="undefined"&&location.protocol.indexOf("http")===0){
  try{navigator.serviceWorker.register("/sw.js").catch(()=>{})}catch(e){}
 }
@@ -1026,7 +1062,7 @@ async function enablePush(){
   const kr=await fetch("/api/push/key");if(!kr.ok)throw 0;
   const {key}=await kr.json();
   const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64(key)});
-  const sr=await fetch("/api/push/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(sub)});
+  const sr=await fetch("/api/push/subscribe",{method:"POST",headers:hdrs(true),body:JSON.stringify(sub)});
   if(!sr.ok)throw 0;
   try{localStorage.setItem("fahrplan-push","1")}catch(e){}
   toast("🔔 Aktiviert! Jeden Morgen um 8: Erinnerung + Mini-Frage");
@@ -1175,6 +1211,7 @@ function render(){
  else if(view.name==="netz")renderNetz();
  else if(view.name==="stadt")startStadt();
  else if(view.name==="sieg")renderSieg();
+ else if(view.name==="login")renderLogin();
  else if(view.name==="ref")app.innerHTML=REFERENCE;
 }
 
@@ -1283,7 +1320,7 @@ function renderHome(){
   <button onclick="go('plan')">🗺️ B1-Plan</button>
   <button onclick="go('ref')">📋 Spickzettel</button>
  </div>`;
- h+=`<p class="footer-note">Der Fahrplan · Fortschritt liegt in diesem Browser — bleib auf einem Gerät.</p>`;
+ h+=`<p class="footer-note">Der Fahrplan · ${AUTH.token?`👤 ${AUTH.email} · <a href="#" onclick="logout();return false">Abmelden</a> · Sync aktiv`:`<a href="#" onclick="go('login');return false">🔒 Anmelden</a> für Sync &amp; Erinnerungen`}</p>`;
  app.innerHTML=h;
 }
 
