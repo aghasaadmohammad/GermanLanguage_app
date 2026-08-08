@@ -1,0 +1,2048 @@
+<title>Der Fahrplan — B1 Grammar Sprint</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2340D9">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  --bg:#F7F8FA; --surface:#FFFFFF; --ink:#14181F; --muted:#5A6472;
+  --accent:#2340D9; --accent-soft:#E8EBFC; --accent-ink:#FFFFFF;
+  --line:#E3E6EC; --good:#157F3D; --good-soft:#E3F3E9; --bad:#C42B2B; --bad-soft:#FBEAEA;
+  --gold:#B07D1E; --gold-soft:#F7EFDD;
+  --shadow:0 1px 2px rgba(20,24,31,.05),0 4px 16px rgba(20,24,31,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0F1217; --surface:#171B22; --ink:#E9ECF2; --muted:#98A2B3;
+    --accent:#7D91F5; --accent-soft:#232A45; --accent-ink:#0F1217;
+    --line:#262C36; --good:#4CC38A; --good-soft:#15291F; --bad:#F07575; --bad-soft:#301B1B;
+    --gold:#D9A94F; --gold-soft:#2B2416;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.3);
+  }
+}
+:root[data-theme="light"]{
+  --bg:#F7F8FA; --surface:#FFFFFF; --ink:#14181F; --muted:#5A6472;
+  --accent:#2340D9; --accent-soft:#E8EBFC; --accent-ink:#FFFFFF;
+  --line:#E3E6EC; --good:#157F3D; --good-soft:#E3F3E9; --bad:#C42B2B; --bad-soft:#FBEAEA;
+  --gold:#B07D1E; --gold-soft:#F7EFDD;
+  --shadow:0 1px 2px rgba(20,24,31,.05),0 4px 16px rgba(20,24,31,.06);
+}
+:root[data-theme="dark"]{
+  --bg:#0F1217; --surface:#171B22; --ink:#E9ECF2; --muted:#98A2B3;
+  --accent:#7D91F5; --accent-soft:#232A45; --accent-ink:#0F1217;
+  --line:#262C36; --good:#4CC38A; --good-soft:#15291F; --bad:#F07575; --bad-soft:#301B1B;
+  --gold:#D9A94F; --gold-soft:#2B2416;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  font-size:16px; line-height:1.55;
+}
+.disp{font-family:"Avenir Next Condensed","AvenirNextCondensed-Bold","Arial Narrow",-apple-system,sans-serif;font-weight:700;letter-spacing:.01em}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px 80px}
+a{color:var(--accent)}
+button{font:inherit;cursor:pointer}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:680px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:12px}
+.brand{font-size:20px;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;user-select:none}
+.brand span{color:var(--accent)}
+.top-stats{margin-left:auto;display:flex;align-items:center;gap:14px;font-variant-numeric:tabular-nums}
+.stat{display:flex;align-items:baseline;gap:5px;font-size:13px;color:var(--muted)}
+.stat b{font-size:17px;color:var(--ink)}
+.progress-rail{height:3px;background:var(--line)}
+.progress-fill{height:3px;background:var(--accent);width:0%;transition:width .4s ease}
+
+/* home */
+.hero{margin:28px 0 20px}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:600}
+h1.disp{font-size:34px;margin:6px 0 4px;text-wrap:balance;line-height:1.1}
+.hero p{color:var(--muted);margin:6px 0 0;max-width:52ch}
+.today-card{background:var(--accent);color:var(--accent-ink);border-radius:10px;padding:20px;margin:20px 0;box-shadow:var(--shadow);cursor:pointer;border:none;width:100%;text-align:left;display:block}
+.today-card .eyebrow{color:var(--accent-ink);opacity:.75}
+.today-card h2{margin:4px 0 2px;font-size:26px;line-height:1.15}
+.today-card p{margin:2px 0 0;opacity:.85;font-size:14px}
+.row-btns{display:flex;gap:10px;margin:0 0 26px}
+.btn-ghost{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--ink);font-weight:600;font-size:14px;box-shadow:var(--shadow)}
+.btn-ghost small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+.badge-due{color:var(--bad);font-weight:700}
+
+.week{margin:26px 0}
+.week-head{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:2px}
+.week-num{font-size:22px;color:var(--accent)}
+.week-title{font-size:17px}
+.lesson-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:12px 2px;color:var(--ink)}
+.lesson-row:hover{background:var(--accent-soft)}
+.l-num{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;width:34px;flex:none}
+.l-title{flex:1;font-weight:500}
+.l-tag{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.l-check{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center;font-size:12px;color:var(--accent-ink)}
+.l-check.done{background:var(--good);border-color:var(--good)}
+
+/* lesson view */
+.lesson-head{margin:26px 0 14px}
+.back{background:none;border:none;color:var(--accent);font-weight:600;padding:0;margin:18px 0 0;font-size:14px}
+.lesson-head h1{font-size:30px;margin:4px 0}
+.block{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.block h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--accent)}
+.block p{margin:8px 0}
+.block ul{margin:8px 0;padding-left:20px}
+.block li{margin:4px 0}
+.ex{border-left:3px solid var(--accent);padding:2px 0 2px 12px;margin:10px 0}
+.ex b{font-size:17px}
+.ex i{display:block;color:var(--muted);font-style:normal;font-size:13.5px}
+.hl{color:var(--accent);font-weight:700}
+table.g{border-collapse:collapse;width:100%;margin:10px 0;font-size:14.5px;font-variant-numeric:tabular-nums}
+table.g th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border-bottom:2px solid var(--ink);padding:6px 8px}
+table.g td{border-bottom:1px solid var(--line);padding:7px 8px}
+table.g td b{color:var(--accent)}
+.tablewrap{overflow-x:auto}
+.tip{background:var(--gold-soft);border:1px solid var(--gold);border-radius:10px;padding:12px 16px;margin:12px 0;font-size:14.5px}
+.tip::before{content:"MERKE";display:block;font-size:10px;letter-spacing:.12em;font-weight:700;color:var(--gold);margin-bottom:4px}
+.cta{display:block;width:100%;background:var(--accent);color:var(--accent-ink);border:none;border-radius:10px;padding:15px;font-size:16px;font-weight:700;margin:20px 0;box-shadow:var(--shadow)}
+
+/* quiz */
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;margin:26px 0 8px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.qbar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:22px}
+.qbar div{height:100%;background:var(--accent);transition:width .3s}
+.question{font-size:21px;font-weight:600;line-height:1.4;margin:0 0 18px;text-wrap:balance}
+.question .gap{color:var(--accent);border-bottom:2px solid var(--accent);padding:0 2px}
+.opt{display:block;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:13px 16px;margin:8px 0;font-size:16.5px;color:var(--ink);box-shadow:var(--shadow)}
+.opt:hover{border-color:var(--accent)}
+.opt.correct{background:var(--good-soft);border-color:var(--good);color:var(--ink)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--ink)}
+.opt:disabled{cursor:default}
+.why{border-radius:10px;padding:13px 16px;margin:14px 0;font-size:14.5px;background:var(--surface);border:1px solid var(--line)}
+.why.good{background:var(--good-soft);border-color:var(--good)}
+.why.bad{background:var(--bad-soft);border-color:var(--bad)}
+.why b.verdict{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.why.good b.verdict{color:var(--good)}
+.why.bad b.verdict{color:var(--bad)}
+
+/* results */
+.result{text-align:center;margin:40px 0}
+.result .score{font-size:64px;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.result h2{margin:10px 0 4px;font-size:24px}
+.result p{color:var(--muted)}
+.streak-note{display:inline-block;background:var(--gold-soft);border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:6px 14px;font-weight:700;font-size:14px;margin-top:10px}
+
+.empty{color:var(--muted);text-align:center;margin:60px 0;font-size:15px}
+.footer-note{color:var(--muted);font-size:12.5px;margin-top:40px;border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+button:focus-visible,.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---- game layer ---- */
+.lv-chip{background:var(--accent);color:var(--accent-ink);border-radius:6px;padding:2px 9px;font-size:14px}
+.snd{background:none;border:none;font-size:17px;padding:2px 0 2px 2px;line-height:1}
+.rank-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px;box-shadow:var(--shadow)}
+.rank-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rank-lv{font-size:20px;color:var(--accent)}
+.rank-title{font-weight:700}
+.rank-xp{margin-left:auto;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.xpbar{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}
+.xpbar div{height:100%;background:var(--gold);transition:width .4s}
+.boss-card{background:linear-gradient(135deg,#B3121F,#5C0E1C);color:#fff}
+.boss-card .eyebrow{color:#fff;opacity:.8}
+.boss-card p{color:#fff;opacity:.85}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.badge-chip{font-size:19px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:3px 8px;box-shadow:var(--shadow)}
+.line{position:relative;margin:30px 0 36px;--lc:var(--accent)}
+.line-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.line-badge{color:#fff;border-radius:6px;padding:2px 9px;font-size:15px}
+.line-clear{margin-left:auto;font-size:18px}
+.line .station{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:none;padding:10px 2px;color:var(--ink);position:relative;cursor:pointer}
+.line .station::before{content:"";position:absolute;left:11px;top:-12px;bottom:-12px;width:4px;background:var(--lc);z-index:0}
+.line .station:first-of-type::before{top:50%}
+.line .station:last-of-type::before{bottom:50%}
+.st-dot{width:26px;height:26px;flex:none;border-radius:50%;border:3.5px solid var(--lc);background:var(--surface);z-index:1;display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--muted)}
+.boss-dot{width:30px;height:30px;font-size:13px}
+.station.locked{opacity:.4;cursor:default}
+.station:not(.locked):hover .l-title{color:var(--accent)}
+.hearts{letter-spacing:2px;font-size:15px}
+.combo-chip{display:inline-block;background:var(--gold-soft);border:1px solid var(--gold);color:var(--gold);border-radius:99px;padding:2px 11px;font-weight:700;font-size:12.5px;margin-bottom:10px}
+.blitz-timer{font-size:24px;font-variant-numeric:tabular-nums;font-weight:800;color:var(--ink)}
+.blitz-timer.low{color:var(--bad)}
+.xp-pop{display:inline-block;color:var(--gold);font-weight:800;margin-left:8px;animation:pop .8s ease;text-transform:none;letter-spacing:0}
+@keyframes pop{from{transform:translateY(8px);opacity:0}30%{opacity:1}to{transform:translateY(-3px);opacity:1}}
+.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:99;box-shadow:var(--shadow);animation:toastIn .3s ease;font-size:14.5px;max-width:90vw;text-align:center}
+@keyframes toastIn{from{transform:translate(-50%,-12px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:98}
+
+/* ---- juice: motion & color ---- */
+.question,.lesson-head,.rank-card,.missions,.today-card,.result{animation:slideIn .32s ease both}
+#opts .opt{animation:slideIn .3s ease both}
+#opts .opt:nth-of-type(2){animation-delay:.06s}
+#opts .opt:nth-of-type(3){animation-delay:.12s}
+#opts .opt:nth-of-type(4){animation-delay:.18s}
+@keyframes slideIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.opt.wrong{animation:shake .4s ease}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.opt.correct{animation:popIn .35s ease}
+@keyframes popIn{40%{transform:scale(1.04)}}
+.cta,.opt,.btn-ghost,.today-card,.m-row.tap,.p-item{transition:transform .12s ease,box-shadow .15s ease,border-color .15s ease}
+.cta:active,.opt:not(:disabled):active,.btn-ghost:active,.today-card:active{transform:scale(.975)}
+.today-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(20,24,31,.16)}
+.today-card{background:linear-gradient(135deg,var(--accent),#1B2FA8)}
+:root[data-theme="dark"] .today-card{background:linear-gradient(135deg,#5B72EE,#3448B8);color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .today-card{background:linear-gradient(135deg,#5B72EE,#3448B8);color:#fff}}
+.st-dot.next{animation:pulse 1.8s infinite;font-size:13px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(35,64,217,.35)}70%{box-shadow:0 0 0 12px rgba(35,64,217,0)}100%{box-shadow:0 0 0 0 rgba(35,64,217,0)}}
+.xpbar div{background:linear-gradient(90deg,var(--gold),#F2C230,var(--gold));background-size:200% 100%;animation:shimmer 2.5s linear infinite}
+@keyframes shimmer{to{background-position:200% 0}}
+
+/* ---- missions ---- */
+.missions{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 15px;margin:0 0 14px;box-shadow:var(--shadow)}
+.m-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:14px;margin-bottom:4px}
+.m-xp{color:var(--gold);font-size:12.5px;font-weight:700}
+.m-row{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14.5px;color:var(--muted);border:none;background:none;width:100%;text-align:left;font-family:inherit}
+.m-row.on{color:var(--ink)}
+.m-row.tap{cursor:pointer}
+.m-row.tap:hover{color:var(--accent)}
+.m-check{width:20px;height:20px;flex:none;border-radius:6px;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+.m-row.on .m-check{background:var(--good);border-color:var(--good)}
+.row-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 22px}
+
+/* ---- plan ---- */
+.phase{border-left:4px solid var(--pc,var(--accent))}
+.p-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);padding:10px 2px;color:var(--muted);font-size:14.5px;font-family:inherit;cursor:pointer}
+.p-item:last-child{border-bottom:none}
+.p-item.on{color:var(--ink)}
+.p-item:hover{color:var(--accent)}
+.p-check{width:22px;height:22px;flex:none;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:#fff;font-size:12px;font-weight:800}
+.p-item.on .p-check{background:var(--good);border-color:var(--good)}
+
+/* ---- stadt-modus ---- */
+.stadt-card{background:linear-gradient(135deg,#0F8A8A,#125E5E);color:#fff}
+.stadt-card .eyebrow,.stadt-card p{color:#fff;opacity:.88}
+.stadt-top{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}
+.stadt-top .back{margin:0}
+.stadt-hud{font-size:16px;font-variant-numeric:tabular-nums}
+.cv-wrap{position:relative;border-radius:12px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
+#cv{display:block;width:100%;background:#7AA45E;touch-action:none}
+.stadt-hint{color:var(--muted);font-size:12.5px;margin-top:10px}
+.talk-btn{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border:none;border-radius:99px;padding:10px 22px;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.35);z-index:5;animation:slideIn .25s ease}
+.dpad{position:absolute;bottom:12px;right:12px;display:none;grid-template-areas:". up ." "left down right";gap:6px;z-index:5}
+.dpad button{width:46px;height:46px;border-radius:12px;border:none;background:rgba(20,24,31,.55);color:#fff;font-size:17px;touch-action:none;user-select:none;-webkit-user-select:none}
+.dpad button[data-k="up"]{grid-area:up}.dpad button[data-k="left"]{grid-area:left}.dpad button[data-k="down"]{grid-area:down}.dpad button[data-k="right"]{grid-area:right}
+@media (pointer:coarse){.dpad{display:grid}}
+.ov-back{position:absolute;inset:0;background:rgba(10,12,16,.55);display:grid;place-items:center;padding:14px;z-index:10;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.ov-panel{background:var(--bg);border-radius:14px;padding:18px;max-width:520px;width:100%;max-height:92%;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.4);animation:slideIn .25s ease}
+.ov-panel .result{margin:10px 0}
+.npc-line{background:var(--accent-soft);border-radius:10px;padding:12px 14px;font-style:italic}
+.rulebox{max-height:46vh;overflow-y:auto;margin:8px 0}
+.stamp-anim{animation:stampIn .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stampIn{from{transform:scale(2.4) rotate(-14deg);opacity:0}to{transform:scale(1) rotate(-4deg);opacity:1}}
+
+/* ---- story & ending ---- */
+.cs-speaker{font-weight:800;color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.cs-text{font-size:16.5px;line-height:1.65;margin:0 0 16px}
+.credits{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13.5px;line-height:1.75;margin:12px 0;text-align:center}
+.cta.gold{background:linear-gradient(135deg,#C9A227,#8A6D1B);color:#fff}
+.cert{background:var(--surface);border:3px double var(--gold);border-radius:14px;padding:30px 22px;margin:30px 0;text-align:center;box-shadow:var(--shadow);animation:slideIn .4s ease}
+.cert h1{font-size:44px;color:var(--gold);margin:8px 0;letter-spacing:.02em}
+.cert-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+.cert-stats div{display:flex;flex-direction:column}
+.cert-stats b{font-size:22px;color:var(--accent);font-variant-numeric:tabular-nums}
+.cert-stats span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.cert-sig{font-size:12px;color:var(--muted);font-style:italic}
+
+/* ---- mastery & barometer ---- */
+.baro{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.baro-head{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.baro-head b{color:var(--accent);font-variant-numeric:tabular-nums}
+.baro-bar{position:relative;height:10px;background:var(--line);border-radius:5px;margin:8px 0 6px;overflow:visible}
+.baro-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--accent),#2D9A47);transition:width .5s ease}
+.baro-goal{position:absolute;left:60%;top:-4px;bottom:-4px;width:3px;background:var(--gold);border-radius:2px}
+.baro-goal::after{content:"60%";position:absolute;top:-16px;left:-11px;font-size:10px;font-weight:800;color:var(--gold)}
+.baro-note{font-size:12px;color:var(--muted)}
+.check-card{background:linear-gradient(135deg,#B3121F,#7A2A0E)}
+.check-card .eyebrow,.check-card p{color:#fff;opacity:.88}
+.chk-list{text-align:left;margin:14px 0}
+.chk-line{padding:8px 12px;border-radius:8px;margin:6px 0;font-size:14px;background:var(--surface);border:1px solid var(--line)}
+.chk-line.up{border-color:var(--good);background:var(--good-soft)}
+.chk-line.down{border-color:var(--gold);background:var(--gold-soft)}
+
+/* ---- linear home ---- */
+.start-card .step-list{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.step{background:rgba(255,255,255,.16);border-radius:8px;padding:9px 13px;font-size:14.5px;text-align:left}
+.done-card{background:linear-gradient(135deg,#157F3D,#0C5228);cursor:default}
+.done-card .eyebrow,.done-card p{color:#fff;opacity:.9}
+.practice-card{background:linear-gradient(135deg,#7A4FBF,#4A2C85)}
+.practice-card .eyebrow,.practice-card p{color:#fff;opacity:.88}
+.bonus-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.extras{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.extras button{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:13px;color:var(--muted);font-family:inherit}
+.extras button:hover{color:var(--accent);border-color:var(--accent)}
+
+/* ---- vocab tooltips ---- */
+.vw{border-bottom:1.5px dotted var(--accent);cursor:help;position:relative}
+.vw:hover::after,.vw.show::after{content:attr(data-g);position:absolute;bottom:135%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 11px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap;z-index:40;box-shadow:var(--shadow);pointer-events:none}
+.vw:hover::before,.vw.show::before{content:"";position:absolute;bottom:calc(135% - 4px);left:50%;transform:translateX(-50%) rotate(45deg);width:8px;height:8px;background:var(--ink);z-index:39;pointer-events:none}
+</style>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand disp" onclick="go('home')">Der <span>Fahrplan</span></div>
+    <div class="top-stats">
+      <div class="stat"><b id="streakN">0</b> 🔥</div>
+      <div class="stat"><b id="xpN">0</b> XP</div>
+      <div class="lv-chip disp" id="lvN">Lv 1</div>
+      <button class="snd" id="sndBtn" onclick="toggleSound()" aria-label="Ton an/aus">🔊</button>
+    </div>
+  </div>
+  <div class="progress-rail"><div class="progress-fill" id="pfill"></div></div>
+</div>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ================= DATA ================= */
+const WEEKS = [
+  "Die Kasus-Maschine — cases are logic, not magic",
+  "Präpositionen — they decide the case for you",
+  "Wortstellung — word order is a formula",
+  "Vergangenheit — talk about yesterday",
+  "Modalverben & Freunde",
+  "Adjektive & Relativsätze",
+  "B1-Power: Konjunktiv, Passiv & Co.",
+  "Prüfungs-Endspurt — exam gear"
+];
+
+const LESSONS = [
+/* ---------- WEEK 1 ---------- */
+{w:1,t:"Who does what to whom",tag:"Kasus-Logik",blocks:[
+`<div class="block"><h3>The one idea behind all German grammar</h3>
+<p>English shows <em>who does what</em> with word order: <em>the dog bites the man</em> ≠ <em>the man bites the dog</em>. German shows it by <strong>changing the article</strong> instead. That's all a "case" is: a name tag on the noun saying what job it has.</p>
+<div class="ex"><b><span class="hl">Der</span> Hund beißt <span class="hl">den</span> Mann.</b><i>The dog bites the man.</i></div>
+<div class="ex"><b><span class="hl">Den</span> Mann beißt <span class="hl">der</span> Hund.</b><i>Still: the dog bites the man! The tags tell you, not the order.</i></div>
+<p><strong>Nominativ</strong> = the doer (subject). <strong>Akkusativ</strong> = the thing directly affected (direct object).</p></div>`,
+`<div class="block"><h3>The cheap trick</h3>
+<p>In Akkusativ, <strong>only masculine changes</strong>: <b class="hl">der → den</b>, <b class="hl">ein → einen</b>. Feminine (die), neuter (das) and plural (die) stay exactly the same. So 75% of the time, Akkusativ costs you nothing.</p>
+<div class="tablewrap"><table class="g"><tr><th></th><th>masc</th><th>fem</th><th>neut</th><th>plural</th></tr>
+<tr><td>Nominativ</td><td>der / ein</td><td>die / eine</td><td>das / ein</td><td>die</td></tr>
+<tr><td>Akkusativ</td><td><b>den / einen</b></td><td>die / eine</td><td>das / ein</td><td>die</td></tr></table></div></div>`,
+`<div class="tip">Ask the verb two questions: <em>Wer?</em> (who does it → Nominativ) and <em>Wen/Was?</em> (whom/what → Akkusativ).</div>`
+],quiz:[
+{q:`___ Mann kauft einen Apfel.`,o:["Der","Den","Dem"],a:0,why:`The man is the one doing the buying → subject → Nominativ: <b>der</b> Mann.`},
+{q:`Ich sehe ___ Hund.`,o:["den","der","dem"],a:0,why:`The dog is what gets seen → Akkusativ. Masculine changes: der → <b>den</b>.`},
+{q:`"Den Lehrer fragt der Schüler." — Who is asking?`,o:["der Schüler","der Lehrer","impossible to say"],a:0,why:`<b>der</b> Schüler carries the Nominativ tag, so he's the doer — even though he comes second. Word order doesn't decide; articles do.`},
+{q:`Ich habe ___ Frage.`,o:["eine","einen","einem"],a:0,why:`die Frage is feminine, and feminine doesn't change in Akkusativ: <b>eine</b> Frage.`},
+{q:`Which gender actually changes its article in Akkusativ?`,o:["only masculine","masculine and neuter","all of them"],a:0,why:`Only masculine: der→den, ein→einen. Fem/neut/plural stay identical. This is the cheapest rule in German.`}
+]},
+{w:1,t:"Akkusativ in the wild",tag:"Kasus-Logik",blocks:[
+`<div class="block"><h3>Verbs that always take Akkusativ</h3>
+<p>Most everyday verbs point at a thing — that thing is Akkusativ: <b>haben, brauchen, kaufen, sehen, suchen, essen, trinken, lieben, kennen, es gibt</b>.</p>
+<div class="ex"><b>Ich brauche <span class="hl">einen</span> neuen Job.</b><i>I need a new job. (der Job → einen)</i></div>
+<div class="ex"><b>Es gibt <span class="hl">einen</span> Gott… und <span class="hl">einen</span> Stau auf der A1.</b><i>"es gibt" ALWAYS takes Akkusativ.</i></div></div>`,
+`<div class="block"><h3>kein and mein play the same game</h3>
+<p>Everything that ends like <em>ein</em> (kein, mein, dein, sein, ihr, unser…) takes the same endings: masculine Akkusativ gets <b class="hl">-en</b>.</p>
+<div class="ex"><b>Ich habe kein<span class="hl">en</span> Bruder, kein<span class="hl">e</span> Zeit und kein Geld.</b><i>der Bruder → keinen · die Zeit → keine · das Geld → kein</i></div></div>`,
+`<div class="tip">Pronouns too: <b>er → ihn</b>. "Wo ist Tom?" — "Ich sehe <b>ihn</b> nicht." (ich→mich, du→dich, er→ihn; sie/es/wir stay sie/es/uns…)</div>`
+],quiz:[
+{q:`Hast du ___ Bruder?`,o:["einen","ein","einem"],a:0,why:`der Bruder, and he's the thing being had → Akkusativ masculine: <b>einen</b>.`},
+{q:`Es gibt ___ Problem.`,o:["ein","einen","einem"],a:0,why:`"es gibt" takes Akkusativ — but das Problem is neuter, and neuter doesn't change: <b>ein</b> Problem.`},
+{q:`Ich habe kein___ Zeit.`,o:["keine","keinen","keiner"],a:0,why:`die Zeit is feminine → Akkusativ feminine stays <b>keine</b>.`},
+{q:`Wir suchen ___ Kellner.`,o:["einen","ein","einem"],a:0,why:`der Kellner, being sought → Akkusativ: <b>einen</b> Kellner.`},
+{q:`Wo ist Tom? — Ich sehe ___ nicht.`,o:["ihn","er","ihm"],a:0,why:`Tom gets seen → Akkusativ. er becomes <b>ihn</b> (just like der → den — same n!).`}
+]},
+{w:1,t:"Dativ: the receiver",tag:"Kasus-Logik",blocks:[
+`<div class="block"><h3>The third player</h3>
+<p>Many sentences have three players: a doer, a thing, and a <strong>receiver</strong>. The receiver gets the <strong>Dativ</strong> tag.</p>
+<div class="ex"><b><span class="hl">Der</span> Kellner bringt <span class="hl">dem</span> Gast <span class="hl">die</span> Rechnung.</b><i>The waiter (doer) brings the guest (receiver) the bill (thing).</i></div>
+<div class="tablewrap"><table class="g"><tr><th></th><th>masc</th><th>fem</th><th>neut</th><th>plural</th></tr>
+<tr><td>Dativ</td><td><b>dem</b></td><td><b>der</b></td><td><b>dem</b></td><td><b>den +n</b></td></tr></table></div>
+<p>Memorize the melody: <b class="hl">dem – der – dem – den</b>. Plural nouns also get an extra <b>-n</b>: mit den Kinder<b class="hl">n</b>.</p></div>`,
+`<div class="block"><h3>Verbs that skip the thing</h3>
+<p>Some verbs go straight to a person — German treats that person as a receiver → always Dativ: <b>helfen, danken, gefallen, gehören, antworten, glauben, gratulieren</b>.</p>
+<div class="ex"><b>Ich helfe <span class="hl">dem</span> Mann.</b><i>Logic: I give help TO the man.</i></div>
+<div class="ex"><b>Der Film gefällt <span class="hl">mir</span>.</b><i>Careful: the FILM is the subject. Literally "the film is pleasing to me".</i></div></div>`,
+`<div class="tip">Ask <em>Wem?</em> (to whom?) → Dativ. If the answer makes sense with "to/for", it's Dativ.</div>`
+],quiz:[
+{q:`Ich gebe ___ Kind einen Apfel.`,o:["dem","das","den"],a:0,why:`The child receives the apple → Dativ. das Kind → <b>dem</b> Kind.`},
+{q:`Ich helfe ___ Frau.`,o:["der","die","dem"],a:0,why:`helfen always takes Dativ. die Frau → <b>der</b> Frau (feminine Dativ = der!).`},
+{q:`Das Auto gehört ___ Mann.`,o:["dem","den","der"],a:0,why:`gehören = "belongs TO" → Dativ: <b>dem</b> Mann.`},
+{q:`Ich danke ___ Eltern.`,o:["meinen","meine","meinem"],a:0,why:`danken takes Dativ; plural Dativ = den/meinen + noun gets -n: <b>meinen</b> Eltern.`},
+{q:`Der Film gefällt ___.`,o:["mir","mich","ich"],a:0,why:`gefallen: the thing is the subject, the person is Dativ — <b>mir</b>. "The film pleases me."`}
+]},
+{w:1,t:"Pronouns under case",tag:"Kasus-Logik",blocks:[
+`<div class="block"><h3>One table you'll use every single day</h3>
+<div class="tablewrap"><table class="g"><tr><th>Nominativ</th><th>Akkusativ</th><th>Dativ</th></tr>
+<tr><td>ich</td><td>mich</td><td><b>mir</b></td></tr>
+<tr><td>du</td><td>dich</td><td><b>dir</b></td></tr>
+<tr><td>er</td><td>ihn</td><td><b>ihm</b></td></tr>
+<tr><td>sie (she)</td><td>sie</td><td><b>ihr</b></td></tr>
+<tr><td>es</td><td>es</td><td><b>ihm</b></td></tr>
+<tr><td>wir</td><td>uns</td><td>uns</td></tr>
+<tr><td>ihr (you pl.)</td><td>euch</td><td>euch</td></tr>
+<tr><td>sie/Sie</td><td>sie/Sie</td><td><b>ihnen/Ihnen</b></td></tr></table></div>
+<p>Pattern: Dativ loves <b class="hl">-m</b> and <b class="hl">-r</b> (mir, dir, ihm, ihr) — same letters as de<b>m</b>/de<b>r</b>.</p></div>`,
+`<div class="block"><h3>Phrases you already know are Dativ</h3>
+<div class="ex"><b>Wie geht es <span class="hl">dir</span>?</b><i>How goes it TO YOU?</i></div>
+<div class="ex"><b>Das ist <span class="hl">mir</span> egal.</b><i>That's all the same TO ME.</i></div>
+<div class="ex"><b>Kannst du <span class="hl">mir</span> helfen?</b><i>helfen + Dativ, always.</i></div></div>`
+],quiz:[
+{q:`Kannst du ___ helfen?`,o:["mir","mich","ich"],a:0,why:`helfen takes Dativ → <b>mir</b>.`},
+{q:`Ich liebe ___.`,o:["dich","dir","du"],a:0,why:`lieben takes Akkusativ → <b>dich</b>.`},
+{q:`Wie geht es ___?`,o:["dir","dich","du"],a:0,why:`"Wie geht es…" always takes Dativ: <b>dir</b> / Ihnen.`},
+{q:`Das Buch gehört ___ . (her)`,o:["ihr","sie","ihn"],a:0,why:`gehören + Dativ; "she" in Dativ = <b>ihr</b>.`},
+{q:`Ich sehe ___ morgen. (you all)`,o:["euch","ihr","ihnen"],a:0,why:`sehen + Akkusativ; ihr → <b>euch</b>.`}
+]},
+{w:1,t:"Case detective — mixed drill",tag:"Review",blocks:[
+`<div class="block"><h3>The 3-step check (use it forever)</h3>
+<ul>
+<li><b>1. Find the verb.</b> It rules the sentence.</li>
+<li><b>2. Wer?</b> — who's doing it → Nominativ</li>
+<li><b>3. Wen/Was?</b> → Akkusativ &nbsp;·&nbsp; <b>Wem?</b> (to whom) → Dativ</li></ul>
+<p>Special verbs (helfen, danken, gefallen, gehören…) jump straight to Dativ. Everything else: thing = Akkusativ, receiver = Dativ.</p></div>`,
+`<div class="tip">Full picture in one line: <b>der → den → dem</b> · <b>die → die → der</b> · <b>das → das → dem</b> · <b>die → die → den+n</b></div>`
+],quiz:[
+{q:`Der Kellner bringt ___ Gast die Rechnung.`,o:["dem","den","der"],a:0,why:`The guest receives the bill → Dativ: <b>dem</b> Gast.`},
+{q:`___ Kuchen schmeckt mir.`,o:["Der","Den","Dem"],a:0,why:`schmecken works like gefallen: the cake is the subject → Nominativ <b>der</b>. "The cake tastes good to me."`},
+{q:`Ich schreibe ___ Brief.`,o:["einen","ein","einem"],a:0,why:`der Brief, the thing written → Akkusativ: <b>einen</b>.`},
+{q:`Sie zeigt ihr___ Freund die Fotos.`,o:["ihrem","ihren","ihr"],a:0,why:`The friend receives the showing → Dativ masculine: <b>ihrem</b> Freund.`},
+{q:`Wen siehst du? — ___ Lehrer.`,o:["Den","Der","Dem"],a:0,why:`"Wen" is the Akkusativ question word → answer in Akkusativ: <b>den</b> Lehrer.`}
+]},
+/* ---------- WEEK 2 ---------- */
+{w:2,t:"The Akkusativ gang",tag:"Präpositionen",blocks:[
+`<div class="block"><h3>Prepositions decide the case — always</h3>
+<p>After certain prepositions the case is fixed forever, no thinking required. The Akkusativ gang: <b class="hl">durch, ohne, gegen, für, um</b> — remember <b>DOGFU</b>.</p>
+<div class="ex"><b>Das Geschenk ist für <span class="hl">den</span> Chef.</b><i>for the boss (für → Akk)</i></div>
+<div class="ex"><b>Wir fahren durch <span class="hl">die</span> Stadt.</b><i>through the city</i></div>
+<div class="ex"><b>Ohne <span class="hl">mein</span> Handy gehe ich nirgendwohin.</b><i>das Handy: neuter doesn't change.</i></div></div>`,
+`<div class="tip">These five override everything. See <b>für/durch/gegen/ohne/um</b> → slam Akkusativ, done. No logic needed — that IS the logic.</div>`
+],quiz:[
+{q:`Das Geschenk ist für ___ Chef.`,o:["den","dem","der"],a:0,why:`für + Akkusativ, always: <b>den</b> Chef.`},
+{q:`Wir fahren durch ___ Stadt.`,o:["die","der","dem"],a:0,why:`durch + Akkusativ; feminine stays <b>die</b>.`},
+{q:`Ohne ___ Handy kann ich nicht leben.`,o:["mein","meinen","meinem"],a:0,why:`ohne + Akkusativ, but das Handy is neuter → <b>mein</b> (unchanged).`},
+{q:`Er ist gegen ___ Plan.`,o:["den","dem","des"],a:0,why:`gegen + Akkusativ: <b>den</b> Plan.`},
+{q:`Das Café ist gleich um ___ Ecke.`,o:["die","der","das"],a:0,why:`um + Akkusativ; die Ecke stays <b>die</b>.`}
+]},
+{w:2,t:"The Dativ gang",tag:"Präpositionen",blocks:[
+`<div class="block"><h3>Eight words, always Dativ</h3>
+<p><b class="hl">aus, bei, mit, nach, seit, von, zu</b> (+ gegenüber). Sing them to any melody until they're automatic — most Germans learned them as a song too.</p>
+<div class="ex"><b>Ich fahre mit <span class="hl">dem</span> Bus.</b><i>with the bus</i></div>
+<div class="ex"><b>Sie kommt aus <span class="hl">der</span> Türkei.</b><i>from Turkey (die Türkei → der)</i></div>
+<div class="ex"><b>Nach <span class="hl">der</span> Arbeit gehe ich zu<span class="hl">m</span> Sport.</b><i>zu + dem = zum · zu + der = zur · bei + dem = beim · von + dem = vom</i></div></div>`,
+`<div class="tip">Contractions are mandatory-sounding in real life: <b>zum, zur, beim, vom</b>. "Ich gehe zum Arzt", never "zu dem Arzt" (unless pointing at a specific one).</div>`
+],quiz:[
+{q:`Ich fahre mit ___ Bus.`,o:["dem","den","der"],a:0,why:`mit + Dativ: der Bus → <b>dem</b> Bus.`},
+{q:`Sie kommt aus ___ Türkei.`,o:["der","die","dem"],a:0,why:`aus + Dativ: die Türkei → <b>der</b> Türkei.`},
+{q:`Nach ___ Arbeit bin ich müde.`,o:["der","die","dem"],a:0,why:`nach + Dativ: die Arbeit → <b>der</b> Arbeit.`},
+{q:`Ich wohne bei ___ Eltern.`,o:["meinen","meine","meinem"],a:0,why:`bei + Dativ, plural: <b>meinen</b> Eltern (den + n pattern).`},
+{q:`Ich lerne seit ein___ Jahr Deutsch.`,o:["einem","einen","ein"],a:0,why:`seit + Dativ: das Jahr → <b>einem</b> Jahr.`}
+]},
+{w:2,t:"Wechselpräpositionen: motion vs. location",tag:"Präpositionen",blocks:[
+`<div class="block"><h3>The two-faced nine</h3>
+<p><b class="hl">in, an, auf, über, unter, vor, hinter, neben, zwischen</b> switch case by one question:</p>
+<ul><li><b>Wohin?</b> (where TO — movement across a boundary) → <b class="hl">Akkusativ</b></li>
+<li><b>Wo?</b> (where — parked there) → <b class="hl">Dativ</b></li></ul>
+<div class="ex"><b>Ich gehe in <span class="hl">das</span> Kino.</b><i>Wohin? I'm entering → Akkusativ (ins Kino)</i></div>
+<div class="ex"><b>Ich bin in <span class="hl">dem</span> Kino.</b><i>Wo? I'm inside already → Dativ (im Kino)</i></div>
+<div class="ex"><b>Er hängt das Bild an <span class="hl">die</span> Wand. → Das Bild hängt an <span class="hl">der</span> Wand.</b><i>Moving it there: Akk. Hanging there: Dativ.</i></div></div>`,
+`<div class="tip">Contractions: in+das=<b>ins</b>, in+dem=<b>im</b>, an+das=<b>ans</b>, an+dem=<b>am</b>, auf+das=<b>aufs</b>. "Ich gehe ins Bett" / "Ich liege im Bett".</div>`
+],quiz:[
+{q:`Ich gehe in ___ Kino.`,o:["das","dem","den"],a:0,why:`Wohin? Movement into it → Akkusativ: in <b>das</b> Kino (ins Kino).`},
+{q:`Ich bin in ___ Kino.`,o:["dem","das","der"],a:0,why:`Wo? Already there → Dativ: in <b>dem</b> Kino (im Kino).`},
+{q:`Die Lampe hängt über ___ Tisch.`,o:["dem","den","das"],a:0,why:`Wo? It hangs there, no movement → Dativ: über <b>dem</b> Tisch.`},
+{q:`Er hängt das Bild an ___ Wand.`,o:["die","der","dem"],a:0,why:`Wohin? The picture moves onto the wall → Akkusativ: an <b>die</b> Wand.`},
+{q:`Die Katze springt auf ___ Sofa.`,o:["das","dem","den"],a:0,why:`Springing ONTO it = crossing a boundary → Akkusativ: auf <b>das</b> Sofa.`}
+]},
+{w:2,t:"Verbs married to prepositions",tag:"Präpositionen",blocks:[
+`<div class="block"><h3>Learn them as one word</h3>
+<p>Some verbs come glued to a preposition, and the pair fixes the case. Don't translate — memorize the couple:</p>
+<ul>
+<li><b>warten auf</b> + Akk — wait for</li>
+<li><b>sich freuen auf</b> + Akk — look forward to · <b>sich freuen über</b> + Akk — be happy about</li>
+<li><b>denken an</b> + Akk — think of</li>
+<li><b>sprechen über</b> + Akk / <b>sprechen mit</b> + Dat</li>
+<li><b>sich interessieren für</b> + Akk</li>
+<li><b>Angst haben vor</b> + Dat</li></ul>
+<div class="ex"><b>Ich warte auf <span class="hl">den</span> Bus.</b><i>Even though the bus isn't moving anywhere — "warten auf" is simply +Akk. Fixed pairs beat the Wo/Wohin logic.</i></div></div>`,
+`<div class="tip">freuen: <b>auf</b> = future thing (weekend), <b>über</b> = present thing (a gift you just got).</div>`
+],quiz:[
+{q:`Ich warte ___ den Bus.`,o:["auf","für","an"],a:0,why:`warten <b>auf</b> + Akkusativ — a fixed couple. Never "warten für".`},
+{q:`Wir freuen uns ___ das Wochenende.`,o:["auf","über","für"],a:0,why:`It's in the future → sich freuen <b>auf</b>.`},
+{q:`Denkst du manchmal ___ mich?`,o:["an","über","auf"],a:0,why:`denken <b>an</b> + Akkusativ.`},
+{q:`Sie hat Angst ___ Hunden.`,o:["vor","von","für"],a:0,why:`Angst haben <b>vor</b> + Dativ: vor Hunde<b>n</b>.`},
+{q:`Ich interessiere mich ___ Fußball.`,o:["für","über","an"],a:0,why:`sich interessieren <b>für</b> + Akkusativ.`}
+]},
+{w:2,t:"Preposition boss fight",tag:"Review",blocks:[
+`<div class="block"><h3>Priority order when deciding a case</h3>
+<ul><li><b>1.</b> Fixed verb+prep pair? (warten auf +A) → use its case</li>
+<li><b>2.</b> DOGFU preposition? → Akkusativ</li>
+<li><b>3.</b> aus-bei-mit-nach-seit-von-zu? → Dativ</li>
+<li><b>4.</b> Wechselpräposition? → Wohin = Akk, Wo = Dativ</li>
+<li><b>5.</b> No preposition? → back to Wer/Wen/Wem logic from Week 1</li></ul></div>`
+],quiz:[
+{q:`Ich warte auf ___ Zug.`,o:["den","dem","der"],a:0,why:`warten auf + <b>Akkusativ</b> (fixed pair): <b>den</b> Zug.`},
+{q:`Wir sprechen über ___ neuen Film.`,o:["den","dem","der"],a:0,why:`sprechen über + Akkusativ: <b>den</b> Film.`},
+{q:`Er wohnt seit fünf Jahren ___ Deutschland.`,o:["in","nach","bei"],a:0,why:`Countries: wohnen <b>in</b> Deutschland. (nach = direction: "Ich fliege nach Deutschland".) Sound familiar? That's your sentence for the B1 speaking exam.`},
+{q:`Mir ist schlecht. Ich gehe ___ Arzt.`,o:["zum","zur","nach"],a:0,why:`People/places in town: <b>zu</b> + Dativ. der Arzt → zu dem → <b>zum</b> Arzt.`},
+{q:`Dein Handy liegt ___ dem Tisch.`,o:["auf","an","in"],a:0,why:`It's lying on top of the table: <b>auf</b> + Dativ (Wo? location).`}
+]},
+/* ---------- WEEK 3 ---------- */
+{w:3,t:"The verb lives in position 2",tag:"Wortstellung",blocks:[
+`<div class="block"><h3>German's iron law</h3>
+<p>In a normal sentence, the conjugated verb sits in <b class="hl">position 2</b>. Not "second word" — second <em>slot</em>. You can put almost anything in slot 1, but then the subject must jump behind the verb.</p>
+<div class="ex"><b>Ich fahre morgen nach Berlin.</b><i>slot 1 = ich</i></div>
+<div class="ex"><b>Morgen <span class="hl">fahre ich</span> nach Berlin.</b><i>slot 1 = morgen → verb stays 2nd, ich moves behind it</i></div>
+<div class="ex"><b>Nach Berlin <span class="hl">fahre ich</span> morgen.</b><i>Same rule. "Morgen ich fahre…" is the classic mistake — never two things before the verb.</i></div></div>`,
+`<div class="block"><h3>Questions: verb slides to 1</h3>
+<div class="ex"><b><span class="hl">Kommst</span> du morgen?</b><i>yes/no question → verb first</i></div>
+<div class="ex"><b>Wann <span class="hl">kommst</span> du?</b><i>W-word takes slot 1 → verb back in slot 2</i></div></div>`,
+`<div class="tip">Instant B1-speaking upgrade: start sentences with time. "Am Wochenende <b>besuche ich</b> meine Freunde." Sounds native, costs nothing — just remember the flip.</div>`
+],quiz:[
+{q:`Morgen ___ nach Berlin.`,o:["fahre ich","ich fahre","ich fahren"],a:0,why:`"Morgen" fills slot 1 → verb must stay in slot 2, subject flips: Morgen <b>fahre ich</b>.`},
+{q:`Am Wochenende ___ Fußball.`,o:["spielen wir","wir spielen","spielt wir"],a:0,why:`Time expression first → verb second: Am Wochenende <b>spielen wir</b> Fußball.`},
+{q:`Leider ___ keine Zeit.`,o:["habe ich","ich habe","ich hätte"],a:0,why:`"Leider" counts as slot 1 too → <b>habe ich</b>. Any fronted word triggers the flip.`},
+{q:`___ du morgen Zeit?`,o:["Hast","Du hast","Habst"],a:0,why:`Yes/no question → verb takes slot 1: <b>Hast</b> du…? (And du hast → hast, irregular.)`},
+{q:`Wann ___ der Zug?`,o:["kommt","kommen","der Zug kommt"],a:0,why:`W-word in slot 1, verb in slot 2: Wann <b>kommt</b> der Zug?`}
+]},
+{w:3,t:"The verb bracket (Satzklammer)",tag:"Wortstellung",blocks:[
+`<div class="block"><h3>German sentences are a sandwich</h3>
+<p>When a sentence has two verb parts, they form a <strong>bracket</strong>: the conjugated part in position 2, the rest at the <b class="hl">very end</b>. Everything else lives inside the sandwich.</p>
+<div class="ex"><b>Ich <span class="hl">habe</span> gestern ein Auto <span class="hl">gekauft</span>.</b><i>habe … gekauft — the bracket</i></div>
+<div class="ex"><b>Ich <span class="hl">muss</span> heute leider lange <span class="hl">arbeiten</span>.</b><i>modal … infinitive at the end</i></div>
+<div class="ex"><b>Er <span class="hl">ruft</span> mich morgen <span class="hl">an</span>.</b><i>separable verbs bracket too: anrufen → ruft … an</i></div></div>`,
+`<div class="tip">This is why Germans seem to "wait for the end of the sentence" — the meaning-verb really does come last. Train your ear to hold on.</div>`
+],quiz:[
+{q:`Which sentence is correct?`,o:["Ich habe gestern eine Pizza gegessen.","Ich habe gegessen gestern eine Pizza.","Ich gegessen habe gestern eine Pizza."],a:0,why:`Bracket: <b>habe</b> in position 2, <b>gegessen</b> at the very end, everything else inside.`},
+{q:`Ich will am Samstag meine Oma ___.`,o:["besuchen","besuche","besucht"],a:0,why:`Modal in position 2 → plain infinitive at the end: … meine Oma <b>besuchen</b>.`},
+{q:`Er ruft mich morgen ___.`,o:["an","auf","zu"],a:0,why:`anrufen is separable: the prefix <b>an</b> parks at the end. Er ruft mich an.`},
+{q:`___ du mir kurz helfen?`,o:["Kannst","Kann","Könnst"],a:0,why:`Modal question: <b>Kannst</b> du … helfen? Bracket even in questions.`},
+{q:`Morgen ___ wir einen Film ___.`,o:["werden … sehen","sehen … werden","werden … gesehen"],a:0,why:`werden in position 2, infinitive <b>sehen</b> at the end: Morgen werden wir einen Film sehen.`}
+]},
+{w:3,t:"weil, dass, wenn: verb goes to the end",tag:"Wortstellung",blocks:[
+`<div class="block"><h3>Subordinate clauses — the B1 make-or-break</h3>
+<p>After <b class="hl">weil, dass, wenn, obwohl, ob</b> (and friends), the conjugated verb moves to the <strong>very end</strong> of that clause. Comma before, always.</p>
+<div class="ex"><b>Ich bleibe zu Hause, weil ich krank <span class="hl">bin</span>.</b><i>not: weil ich bin krank ← the #1 exam mistake</i></div>
+<div class="ex"><b>Ich hoffe, dass du morgen Zeit <span class="hl">hast</span>.</b></div>
+<div class="ex"><b>Obwohl es regnet, <span class="hl">gehen wir</span> spazieren.</b><i>Bonus rule: the whole weil/obwohl-clause counts as slot 1 → main verb comes immediately after the comma.</i></div></div>`,
+`<div class="tip">Examiners listen for exactly this. One clean "…, weil ich seit fünf Jahren in Deutschland wohne" scores more than ten simple sentences.</div>`
+],quiz:[
+{q:`Ich bleibe zu Hause, ___`,o:["weil ich krank bin.","weil ich bin krank.","weil bin ich krank."],a:0,why:`weil kicks the verb to the end: weil ich krank <b>bin</b>.`},
+{q:`Ich hoffe, dass du morgen Zeit ___.`,o:["hast","hat","haben"],a:0,why:`dass-clause: verb at the end, conjugated for du → <b>hast</b>.`},
+{q:`Obwohl es regnet, ___ spazieren.`,o:["gehen wir","wir gehen","gehen"],a:0,why:`The obwohl-clause fills slot 1 → main clause starts with its verb: <b>gehen wir</b>.`},
+{q:`Wenn ich Zeit habe, ___ ich dich.`,o:["besuche","besuchen","besucht"],a:0,why:`After the fronted wenn-clause, verb first: … <b>besuche</b> ich dich.`},
+{q:`Er sagt, dass er heute nicht kommen ___.`,o:["kann","kann nicht","könnt"],a:0,why:`Two verbs in a dass-clause: infinitive first, conjugated verb LAST: … nicht kommen <b>kann</b>.`}
+]},
+{w:3,t:"TeKaMoLo: packing the middle",tag:"Wortstellung",blocks:[
+`<div class="block"><h3>What order goes inside the sandwich?</h3>
+<p>Adverbs line up as <b class="hl">Te–Ka–Mo–Lo</b>: <strong>Te</strong>mporal (when) → <strong>Ka</strong>usal (why) → <strong>Mo</strong>dal (how) → <strong>Lo</strong>kal (where).</p>
+<div class="ex"><b>Ich fahre <span class="hl">morgen</span> <span class="hl">wegen der Prüfung</span> <span class="hl">mit dem Zug</span> <span class="hl">nach Berlin</span>.</b><i>when → why → how → where</i></div>
+<p>Shortcut for daily life: <strong>time before place</strong>. "Ich gehe heute ins Kino", never "Ich gehe ins Kino heute".</p></div>`,
+`<div class="tip">English does the opposite (place before time: "I'm going to Berlin tomorrow"). Flip it and you instantly sound more German.</div>`
+],quiz:[
+{q:`Which is correct?`,o:["Ich fahre morgen mit dem Zug nach Berlin.","Ich fahre nach Berlin morgen mit dem Zug.","Ich fahre mit dem Zug nach Berlin morgen."],a:0,why:`TeKaMoLo: <b>morgen</b> (time) → <b>mit dem Zug</b> (manner) → <b>nach Berlin</b> (place).`},
+{q:`Which is correct?`,o:["Ich gehe heute ins Kino.","Ich gehe ins Kino heute.","Heute ich gehe ins Kino."],a:0,why:`Time before place: heute → ins Kino. (Option 3 breaks the verb-second law.)`},
+{q:`Wir essen ___ .`,o:["heute Abend im Restaurant","im Restaurant heute Abend","im heute Abend Restaurant"],a:0,why:`Time (heute Abend) before place (im Restaurant).`},
+{q:`Sie fährt ___ zur Arbeit.`,o:["jeden Tag mit dem Fahrrad","mit dem Fahrrad jeden Tag","zur Arbeit jeden Tag"],a:0,why:`Te before Mo: <b>jeden Tag</b> (time) → <b>mit dem Fahrrad</b> (manner) → zur Arbeit (place).`},
+{q:`Er lernt ___ Deutsch.`,o:["abends zu Hause","zu Hause abends","Deutsch abends zu Hause"],a:0,why:`Time (abends) before place (zu Hause): Er lernt abends zu Hause Deutsch.`}
+]},
+{w:3,t:"Connector arsenal: weil vs. denn vs. deshalb",tag:"Wortstellung",blocks:[
+`<div class="block"><h3>Three ways to say "because/so" — three word orders</h3>
+<ul>
+<li><b class="hl">weil</b> → verb to the END: „…, weil ich müde <b>bin</b>."</li>
+<li><b class="hl">denn</b> → position 0, NORMAL order: „…, denn ich <b>bin</b> müde."</li>
+<li><b class="hl">deshalb</b> (that's why) → counts as slot 1, verb right after: „Ich bin müde, deshalb <b>gehe ich</b> ins Bett."</li></ul>
+<p>Same for contrast: <b>aber</b> (position 0, normal order) vs. <b class="hl">trotzdem</b> (slot 1: „…, trotzdem <b>gehen wir</b> raus.")</p></div>`,
+`<div class="tip">B1 hack: master weil + deshalb + trotzdem and you can argue any opinion in the speaking exam. „Ich finde X gut, weil… Deshalb… Trotzdem…"</div>`
+],quiz:[
+{q:`Ich bin müde, denn ich ___ schlecht geschlafen.`,o:["habe","geschlafen habe","hatte geschlafen"],a:0,why:`denn = position 0 → normal main-clause order: denn ich <b>habe</b> schlecht geschlafen.`},
+{q:`Er ist krank, deshalb ___ er zu Hause.`,o:["bleibt","er bleibt","bleiben"],a:0,why:`deshalb fills slot 1 → verb immediately after: deshalb <b>bleibt</b> er zu Hause.`},
+{q:`Es regnet, trotzdem ___ wir spazieren.`,o:["gehen","wir gehen","gegangen"],a:0,why:`trotzdem takes slot 1 → trotzdem <b>gehen</b> wir spazieren.`},
+{q:`Ich lerne Deutsch, ___ ich den deutschen Pass will.`,o:["weil","denn","deshalb"],a:0,why:`Verb at the end (will) → only <b>weil</b> creates that order.`},
+{q:`Ich habe keine Zeit, ___ ich muss arbeiten.`,o:["denn","weil","deshalb"],a:0,why:`Normal order after the comma (ich MUSS arbeiten) → <b>denn</b>. With weil it would be "weil ich arbeiten muss".`}
+]},
+/* ---------- WEEK 4 ---------- */
+{w:4,t:"Perfekt: the everyday past",tag:"Vergangenheit",blocks:[
+`<div class="block"><h3>How Germans actually talk about yesterday</h3>
+<p>Spoken past = <b class="hl">haben</b> (position 2) + <b class="hl">Partizip II</b> (at the end). Regular verbs: <b>ge + stem + t</b>.</p>
+<div class="ex"><b>Ich <span class="hl">habe</span> Pizza <span class="hl">gemacht</span>.</b><i>machen → gemacht</i></div>
+<div class="ex"><b>Was <span class="hl">hast</span> du gestern <span class="hl">gekauft</span>?</b><i>kaufen → gekauft</i></div>
+<p>Verbs ending in <b>-ieren</b> skip the ge-: studieren → <b>studiert</b>, telefonieren → <b>telefoniert</b>.</p></div>`,
+`<div class="tip">The bracket from Week 3 carries the whole past tense: haben in slot 2, participle last. One structure, infinite sentences.</div>`
+],quiz:[
+{q:`Ich habe gestern Pizza ___.`,o:["gemacht","machte","gemachen"],a:0,why:`Regular: ge + mach + t = <b>gemacht</b>.`},
+{q:`Was hast du am Wochenende ___?`,o:["gemacht","machen","gemache"],a:0,why:`Perfekt question: hast … <b>gemacht</b> at the end.`},
+{q:`Er hat in Berlin Informatik ___.`,o:["studiert","gestudiert","studieren"],a:0,why:`-ieren verbs take no ge-: <b>studiert</b>.`},
+{q:`Wir haben ein Haus ___.`,o:["gekauft","gekaufen","kauften"],a:0,why:`kaufen is regular: <b>gekauft</b>.`},
+{q:`Which is correct?`,o:["Ich habe gestern lange gearbeitet.","Ich habe gearbeitet gestern lange.","Ich gearbeitet habe gestern."],a:0,why:`Bracket: habe … <b>gearbeitet</b> at the very end.`}
+]},
+{w:4,t:"sein-verbs: movement & change",tag:"Vergangenheit",blocks:[
+`<div class="block"><h3>When "haben" becomes "sein"</h3>
+<p>Verbs of <strong>movement from A to B</strong> (gehen, fahren, kommen, fliegen) and <strong>change of state</strong> (aufstehen, einschlafen, sterben) build Perfekt with <b class="hl">sein</b>:</p>
+<div class="ex"><b>Ich <span class="hl">bin</span> nach Hause <span class="hl">gegangen</span>.</b><i>not: ich habe gegangen</i></div>
+<div class="ex"><b>Sie <span class="hl">ist</span> um 6 Uhr <span class="hl">aufgestanden</span>.</b><i>state change: asleep → awake</i></div>
+<p>Two famous exceptions that take sein without moving anywhere: <b class="hl">bleiben</b> (ist geblieben) and <b class="hl">sein</b> itself (ist gewesen).</p></div>`,
+`<div class="tip">Test: can you ask "wohin?" about the verb, or does someone change condition? → sein. Otherwise → haben. "schlafen" = no movement, no change → hat geschlafen.</div>`
+],quiz:[
+{q:`Ich ___ gestern nach Hause gegangen.`,o:["bin","habe","war"],a:0,why:`gehen = movement A→B → Perfekt with sein: ich <b>bin</b> gegangen.`},
+{q:`Sie ___ gut geschlafen.`,o:["hat","ist","war"],a:0,why:`Sleeping: no movement, no change of state → <b>hat</b> geschlafen.`},
+{q:`Wir ___ zu spät gekommen.`,o:["sind","haben","waren"],a:0,why:`kommen = movement → <b>sind</b> gekommen.`},
+{q:`Er ___ das ganze Wochenende zu Hause geblieben.`,o:["ist","hat","wird"],a:0,why:`bleiben is the famous exception: no movement, but still <b>ist</b> geblieben.`},
+{q:`Was ___ passiert?`,o:["ist","hat","war"],a:0,why:`passieren = a change of state → <b>ist</b> passiert. Learn the phrase whole: "Was ist passiert?"`}
+]},
+{w:4,t:"Irregular participles: the top 15",tag:"Vergangenheit",blocks:[
+`<div class="block"><h3>Strong verbs change their vowel</h3>
+<p>Pattern: <b>ge + (changed) stem + en</b>. There's no rule for the vowel — but the 15 most common cover 90% of conversations:</p>
+<div class="tablewrap"><table class="g">
+<tr><td>essen → <b>gegessen</b></td><td>trinken → <b>getrunken</b></td></tr>
+<tr><td>sehen → <b>gesehen</b></td><td>lesen → <b>gelesen</b></td></tr>
+<tr><td>schreiben → <b>geschrieben</b></td><td>nehmen → <b>genommen</b></td></tr>
+<tr><td>finden → <b>gefunden</b></td><td>helfen → <b>geholfen</b></td></tr>
+<tr><td>sprechen → <b>gesprochen</b></td><td>treffen → <b>getroffen</b></td></tr>
+<tr><td>gehen → <b>gegangen</b></td><td>fahren → <b>gefahren</b></td></tr>
+<tr><td>wissen → <b>gewusst</b></td><td>denken → <b>gedacht</b></td></tr>
+<tr><td colspan="2">bringen → <b>gebracht</b></td></tr></table></div>
+<p>Inseparable prefixes (be-, ver-, er-) take no ge-: <b>verstehen → verstanden</b>, <b>vergessen → vergessen</b>, <b>bekommen → bekommen</b>.</p></div>`
+],quiz:[
+{q:`Ich habe das Buch ___.`,o:["gelesen","gelest","geliest"],a:0,why:`lesen is strong: <b>gelesen</b>.`},
+{q:`Er hat zu viel Kaffee ___.`,o:["getrunken","getrinkt","trinkt"],a:0,why:`trinken → <b>getrunken</b> (i→u vowel change).`},
+{q:`Ich habe meinen Schlüssel ___.`,o:["vergessen","vergegessen","gevergessen"],a:0,why:`ver- is inseparable → no ge-: <b>vergessen</b> (participle = infinitive here).`},
+{q:`Sie hat den letzten Bus ___.`,o:["genommen","genehmt","nehmt"],a:0,why:`nehmen → <b>genommen</b>.`},
+{q:`Wir haben gestern einen Film ___.`,o:["gesehen","geseht","sehen"],a:0,why:`sehen → <b>gesehen</b>.`}
+]},
+{w:4,t:"war, hatte, konnte: Präteritum lite",tag:"Vergangenheit",blocks:[
+`<div class="block"><h3>The one exception to Perfekt</h3>
+<p>For <b>sein, haben and the modals</b>, spoken German prefers the simple past — nobody says "ich bin gewesen" at the bakery:</p>
+<div class="tablewrap"><table class="g">
+<tr><th></th><th>sein</th><th>haben</th><th>können</th><th>müssen</th><th>wollen</th></tr>
+<tr><td>ich/er</td><td><b>war</b></td><td><b>hatte</b></td><td><b>konnte</b></td><td><b>musste</b></td><td><b>wollte</b></td></tr>
+<tr><td>du</td><td>warst</td><td>hattest</td><td>konntest</td><td>musstest</td><td>wolltest</td></tr>
+<tr><td>wir/sie</td><td>waren</td><td>hatten</td><td>konnten</td><td>mussten</td><td>wollten</td></tr>
+<tr><td>ihr</td><td>wart</td><td>hattet</td><td>konntet</td><td>musstet</td><td>wolltet</td></tr></table></div>
+<div class="ex"><b>Gestern <span class="hl">war</span> ich krank und <span class="hl">hatte</span> keine Energie.</b></div>
+<p>Note: ich and er/sie/es share the same form — no -e, no -t.</p></div>`,
+`<div class="tip">Formula for talking about the past at B1: <b>war/hatte/konnte</b> + <b>Perfekt for everything else</b>. That's the entire system.</div>`
+],quiz:[
+{q:`Gestern ___ ich krank.`,o:["war","bin","wäre"],a:0,why:`sein in the past → Präteritum: ich <b>war</b>. ("Ich bin krank gewesen" is grammatical but nobody says it.)`},
+{q:`Wir ___ leider keine Zeit.`,o:["hatten","haben gehabt","hatteten"],a:0,why:`haben → <b>hatten</b>. Simple and done.`},
+{q:`Als Kind ___ ich nicht schwimmen.`,o:["konnte","kann","könnte"],a:0,why:`Past ability → <b>konnte</b>. (könnte = would be able, that's Woche 7.)`},
+{q:`Er ___ gestern lange arbeiten.`,o:["musste","musst","gemusst"],a:0,why:`Modal past: er <b>musste</b> arbeiten.`},
+{q:`___ ihr schon mal in Berlin?`,o:["Wart","Waren","Wärt"],a:0,why:`ihr-form of war: <b>wart</b>. (Not to be confused with "wird"!)`}
+]},
+{w:4,t:"Tell yesterday's story",tag:"Review",blocks:[
+`<div class="block"><h3>Mixed drill: a full day in the past</h3>
+<p>The pattern for narrating (exam speaking part!): time word first, then Perfekt brackets, war/hatte where needed, connectors from Week 3.</p>
+<div class="ex"><b>Am Samstag bin ich früh aufgestanden. Dann habe ich gefrühstückt und danach bin ich in die Stadt gefahren, weil ich einkaufen wollte.</b><i>This one sentence pattern can carry your whole B1 speaking exam.</i></div></div>`
+],quiz:[
+{q:`Am Samstag ___ ich früh aufgestanden.`,o:["bin","habe","war"],a:0,why:`aufstehen = change of state → sein: ich <b>bin</b> aufgestanden.`},
+{q:`Dann habe ich einen Kaffee ___.`,o:["getrunken","trinken","getrinkt"],a:0,why:`trinken → <b>getrunken</b>.`},
+{q:`Ich ___ müde, weil ich schlecht geschlafen habe.`,o:["war","bin","hatte"],a:0,why:`sein in past → <b>war</b> müde.`},
+{q:`Danach ___ wir ins Kino gegangen.`,o:["sind","haben","waren"],a:0,why:`gehen → sein: wir <b>sind</b> gegangen. (And "Danach" in slot 1 → verb right after.)`},
+{q:`Der Film hat mir gut ___.`,o:["gefallen","gefällt","gefallt"],a:0,why:`gefallen → hat <b>gefallen</b> (participle = infinitive) + mir in Dativ. Full circle to Week 1!`}
+]},
+/* ---------- WEEK 5 ---------- */
+{w:5,t:"Modal verbs: the power tools",tag:"Modalverben",blocks:[
+`<div class="block"><h3>Six verbs that unlock everything</h3>
+<p><b>können</b> (can) · <b>müssen</b> (must) · <b>wollen</b> (want) · <b>dürfen</b> (may) · <b>sollen</b> (should) · <b>möchten</b> (would like). They sit in position 2; the real verb goes to the end as a plain infinitive.</p>
+<div class="ex"><b>Ich <span class="hl">kann</span> gut <span class="hl">kochen</span>.</b></div>
+<div class="ex"><b><span class="hl">Darf</span> ich hier <span class="hl">parken</span>?</b></div>
+<p>Weird conjugation: singular changes its vowel, and <b class="hl">ich = er/sie/es</b> (no ending!): ich kann, du kannst, er kann — ich muss, du musst, er muss.</p></div>`,
+`<div class="tip">dürfen vs. können: dürfen = permission (allowed to), können = ability. "Darf ich?" opens every polite request in German bureaucracy — you'll need it at the Ausländerbehörde.</div>`
+],quiz:[
+{q:`Er ___ sehr gut kochen.`,o:["kann","kannt","könnt"],a:0,why:`er-form = ich-form for modals: er <b>kann</b>. No -t!`},
+{q:`___ ich hier rauchen?`,o:["Darf","Dürfe","Darfst"],a:0,why:`Permission → dürfen; ich-form: <b>darf</b>.`},
+{q:`Du ___ mehr schlafen.`,o:["solltest","sollst du","sollen"],a:0,why:`Advice: du <b>solltest</b> (the polite Konjunktiv form Germans actually use — sollst sounds like an order).`},
+{q:`Wir ___ heute nicht arbeiten.`,o:["müssen","musst","muss"],a:0,why:`wir-form = infinitive: wir <b>müssen</b>.`},
+{q:`Which is correct?`,o:["Ich will Deutsch lernen.","Ich will lernen Deutsch.","Ich lernen will Deutsch."],a:0,why:`Modal in slot 2, infinitive at the END: Ich will Deutsch <b>lernen</b>.`}
+]},
+{w:5,t:"Modals in the past",tag:"Modalverben",blocks:[
+`<div class="block"><h3>Just add -te</h3>
+<p>Past modals = stem (no umlaut!) + <b class="hl">-te</b>: konnte, musste, wollte, durfte, sollte. Same bracket: modal in 2, infinitive at the end.</p>
+<div class="ex"><b>Ich <span class="hl">konnte</span> gestern nicht <span class="hl">kommen</span>.</b><i>I couldn't come.</i></div>
+<div class="ex"><b>Als Kind <span class="hl">wollte</span> er Pilot <span class="hl">werden</span>.</b><i>As a child he wanted to become a pilot.</i></div>
+<p>Watch the umlaut drop: k<b>ö</b>nnen → k<b>o</b>nnte, m<b>ü</b>ssen → m<b>u</b>sste, d<b>ü</b>rfen → d<b>u</b>rfte.</p></div>`,
+`<div class="tip">konnte vs. könnte: <b>konnte</b> = was able (past, real). <b>könnte</b> = could (polite/hypothetical). One umlaut, completely different meaning. Examiners love this trap.</div>`
+],quiz:[
+{q:`Ich ___ gestern leider nicht kommen.`,o:["konnte","kann","könnte"],a:0,why:`Real past → <b>konnte</b> (no umlaut). "könnte" would mean "could/might" — hypothetical.`},
+{q:`Als Kind ___ er Pilot werden.`,o:["wollte","will","wollt"],a:0,why:`Past wish → <b>wollte</b>.`},
+{q:`Wir ___ das Fenster nicht öffnen.`,o:["durften","dürften","dürfen (gestern)"],a:0,why:`Past permission: dürfen → <b>durften</b> (umlaut drops).`},
+{q:`Sie ___ am Wochenende arbeiten.`,o:["musste","müsste","musst"],a:0,why:`Past necessity → <b>musste</b>. (müsste = would have to.)`},
+{q:`Warum ___ du nicht bleiben?`,o:["wolltest","willst gestern","gewollt"],a:0,why:`du-form of wollte: <b>wolltest</b>.`}
+]},
+{w:5,t:"Separable verbs: the split personality",tag:"Modalverben",blocks:[
+`<div class="block"><h3>One verb, two places</h3>
+<p><b>auf</b>stehen, <b>an</b>rufen, <b>ein</b>kaufen, <b>fern</b>sehen, <b>mit</b>kommen, <b>ab</b>holen… In a main clause the prefix breaks off and flies to the end:</p>
+<div class="ex"><b>Ich <span class="hl">stehe</span> jeden Tag um 7 <span class="hl">auf</span>.</b></div>
+<div class="ex"><b><span class="hl">Rufst</span> du mich morgen <span class="hl">an</span>?</b></div>
+<p>With a modal or in a weil-clause, the verb stays whole: „Ich muss früh <b class="hl">aufstehen</b>." · „…, weil ich früh <b class="hl">aufstehe</b>." In Perfekt, ge- crawls inside: <b>auf<span class="hl">ge</span>standen</b>, <b>an<span class="hl">ge</span>rufen</b>.</p></div>`,
+`<div class="tip">Stressed prefix = separable (AUFstehen). Unstressed be-, ver-, er-, ent- never separate (verstehen → ich verstehe). Your ear already knows the difference.</div>`
+],quiz:[
+{q:`Ich stehe jeden Tag um 7 Uhr ___.`,o:["auf","aus","an"],a:0,why:`aufstehen: prefix <b>auf</b> lands at the end.`},
+{q:`___ du mich heute Abend an?`,o:["Rufst","Anrufst","Rufst an"],a:0,why:`Question: verb first, prefix still at the end: <b>Rufst</b> du mich … an?`},
+{q:`Er hat gestern für die ganze Woche ___.`,o:["eingekauft","geeinkauft","einkaufen"],a:0,why:`Perfekt of separable verbs: ge- goes inside → ein<b>ge</b>kauft.`},
+{q:`Ich muss dich später ___.`,o:["anrufen","rufen an","anrufe"],a:0,why:`After a modal the verb stays whole at the end: <b>anrufen</b>.`},
+{q:`Ich bin müde, weil ich um 5 Uhr ___.`,o:["aufstehe","stehe auf","aufgestehe"],a:0,why:`In a weil-clause the verb reunites at the end: … weil ich um 5 <b>aufstehe</b>.`}
+]},
+{w:5,t:"kein vs. nicht: negation logic",tag:"Modalverben",blocks:[
+`<div class="block"><h3>Two tools, one decision</h3>
+<p><b class="hl">kein</b> negates nouns with ein or no article — it replaces them: ein Auto → <b>kein</b> Auto, Zeit → <b>keine</b> Zeit. And kein declines exactly like ein (keinen, keinem…).</p>
+<p><b class="hl">nicht</b> negates everything else: verbs, adjectives, specific things with der/die/das.</p>
+<div class="ex"><b>Ich habe <span class="hl">kein</span> Auto und <span class="hl">keine</span> Zeit.</b></div>
+<div class="ex"><b>Ich komme heute <span class="hl">nicht</span>.</b><i>nicht sits near the end…</i></div>
+<div class="ex"><b>Das ist <span class="hl">nicht</span> mein Auto.</b><i>…but before the thing it targets.</i></div></div>`,
+`<div class="tip">Quick test: could you say "ein" there? Then negate with <b>kein</b>. "Ich trinke einen Kaffee" → "Ich trinke keinen Kaffee".</div>`
+],quiz:[
+{q:`Ich habe ___ Auto.`,o:["kein","nicht ein","nicht"],a:0,why:`Noun with ein → negate with kein: das Auto → <b>kein</b> Auto.`},
+{q:`Ich trinke ___ Kaffee.`,o:["keinen","nicht","kein"],a:0,why:`der Kaffee in Akkusativ → <b>keinen</b> (kein declines like ein).`},
+{q:`Er kommt heute ___.`,o:["nicht","kein","keine"],a:0,why:`Negating the verb/whole statement → <b>nicht</b>, near the end.`},
+{q:`Das Essen ist ___ gut.`,o:["nicht","kein","keins"],a:0,why:`Negating an adjective → <b>nicht</b> gut.`},
+{q:`Wir haben leider ___ Zeit.`,o:["keine","nicht","keinen"],a:0,why:`die Zeit, no article → <b>keine</b> Zeit.`}
+]},
+{w:5,t:"Imperativ: give orders politely",tag:"Modalverben",blocks:[
+`<div class="block"><h3>Three sizes of command</h3>
+<ul><li><b>du</b> → stem, no ending, no du: <b class="hl">Komm!</b> <b class="hl">Öffne</b> das Fenster!</li>
+<li><b>ihr</b> → normal ihr-form, no ihr: <b class="hl">Kommt!</b> <b class="hl">Seid</b> leise!</li>
+<li><b>Sie</b> → verb + Sie: <b class="hl">Kommen Sie!</b> <b class="hl">Sprechen Sie</b> langsamer!</li></ul>
+<p>e→i verbs keep the change in du-form: sprechen → <b>Sprich!</b>, nehmen → <b>Nimm!</b>, lesen → <b>Lies!</b> And sein is irregular: <b>Sei</b> ruhig! / <b>Seid</b> ruhig! / <b>Seien Sie</b> ruhig!</p></div>`,
+`<div class="tip">Soften commands with <b>mal</b> or <b>bitte</b>: „Komm mal her" · „Geben Sie mir bitte…". Bare imperatives sound military.</div>`
+],quiz:[
+{q:`(du) ___ bitte das Fenster!`,o:["Öffne","Öffnest","Öffnen"],a:0,why:`du-imperative = stem (+e for comfort): <b>Öffne</b>! No "du", no -st.`},
+{q:`(Sie) ___ bitte langsamer!`,o:["Sprechen Sie","Sprich Sie","Sprichst"],a:0,why:`Sie-imperative = infinitive + Sie: <b>Sprechen Sie</b> langsamer!`},
+{q:`(du) ___ mehr Wasser!`,o:["Trink","Trinkst","Trinke du"],a:0,why:`Stem, no ending: <b>Trink</b>!`},
+{q:`(du) ___ vorsichtig!`,o:["Sei","Bist","Sein"],a:0,why:`sein is irregular: <b>Sei</b> vorsichtig!`},
+{q:`Kinder, ___ bitte leise!`,o:["seid","sind","seit"],a:0,why:`ihr-imperative of sein: <b>seid</b>. (seit = since — different word!)`}
+]},
+/* ---------- WEEK 6 ---------- */
+{w:6,t:"Adjective endings I: after der/die/das",tag:"Adjektive",blocks:[
+`<div class="block"><h3>The one-signal rule</h3>
+<p>Someone in the noun phrase must show the case. If <b>der/die/das</b> already does the job, the adjective relaxes and takes a weak ending: <b class="hl">-e</b> or <b class="hl">-en</b>.</p>
+<div class="tablewrap"><table class="g">
+<tr><th></th><th>masc</th><th>fem</th><th>neut</th><th>plural</th></tr>
+<tr><td>Nom</td><td>der klein<b>e</b></td><td>die klein<b>e</b></td><td>das klein<b>e</b></td><td>die klein<b>en</b></td></tr>
+<tr><td>Akk</td><td>den klein<b>en</b></td><td>die klein<b>e</b></td><td>das klein<b>e</b></td><td>die klein<b>en</b></td></tr>
+<tr><td>Dat</td><td colspan="4">everything: <b>-en</b> (dem kleinen, der kleinen, den kleinen)</td></tr></table></div>
+<p>Memory shortcut: <b class="hl">-e</b> in the "easy five" (Nom sing + Akk fem/neut), <b class="hl">-en</b> everywhere else.</p></div>`
+],quiz:[
+{q:`Der klein___ Hund schläft.`,o:["kleine","kleinen","kleiner"],a:0,why:`Nominativ singular after der → <b>-e</b>: der klein<b>e</b> Hund.`},
+{q:`Ich sehe den klein___ Hund.`,o:["kleinen","kleine","kleiner"],a:0,why:`Akkusativ masculine → <b>-en</b>: den klein<b>en</b> Hund.`},
+{q:`Das schön___ Haus gehört ihr.`,o:["schöne","schönen","schönes"],a:0,why:`Nom neuter after das → <b>-e</b>: das schön<b>e</b> Haus.`},
+{q:`Ich spreche mit der nett___ Frau.`,o:["netten","nette","netter"],a:0,why:`Dativ → always <b>-en</b>: mit der nett<b>en</b> Frau.`},
+{q:`Die alt___ Bücher sind teuer.`,o:["alten","alte","alter"],a:0,why:`Plural with die → <b>-en</b>: die alt<b>en</b> Bücher.`}
+]},
+{w:6,t:"Adjective endings II: after ein",tag:"Adjektive",blocks:[
+`<div class="block"><h3>When ein stays silent, the adjective speaks</h3>
+<p>"ein" shows nothing in Nom masculine ("ein Mann" — der? das?) and Nom/Akk neuter. So the adjective takes over the signal, borrowing the der-word's letter:</p>
+<div class="ex"><b>ein klein<span class="hl">er</span> Hund</b><i>(borrows the -r from deR)</i></div>
+<div class="ex"><b>ein klein<span class="hl">es</span> Haus</b><i>(borrows the -s from daS)</i></div>
+<div class="ex"><b>eine klein<span class="hl">e</span> Katze</b><i>eine already signals feminine → relaxed -e</i></div>
+<p>Everywhere else it's the same as after der-words: einen klein<b>en</b>, einem klein<b>en</b>, meiner klein<b>en</b>…</p></div>`,
+`<div class="tip">One question decides everything: <em>does the article already show the gender/case?</em> Yes → weak -e/-en. No → adjective shows it (-er/-es).</div>`
+],quiz:[
+{q:`Das ist ein gut___ Mann.`,o:["guter","gute","guten"],a:0,why:`"ein" doesn't reveal masculine → adjective does: ein gut<b>er</b> Mann (the -r of "der").`},
+{q:`Sie haben ein klein___ Kind.`,o:["kleines","kleine","kleinen"],a:0,why:`Neuter, ein is silent → ein klein<b>es</b> Kind (the -s of "das").`},
+{q:`Berlin ist eine schön___ Stadt.`,o:["schöne","schönes","schönen"],a:0,why:`"eine" already signals feminine → relaxed <b>-e</b>: eine schön<b>e</b> Stadt.`},
+{q:`Ich habe einen neu___ Job.`,o:["neuen","neuer","neues"],a:0,why:`"einen" clearly shows Akk masculine → weak <b>-en</b>: einen neu<b>en</b> Job.`},
+{q:`Er wohnt mit einem alt___ Freund zusammen.`,o:["alten","alter","altem"],a:0,why:`Dativ → always <b>-en</b>: einem alt<b>en</b> Freund.`}
+]},
+{w:6,t:"Bigger, better: comparison",tag:"Adjektive",blocks:[
+`<div class="block"><h3>Simpler than English</h3>
+<p>Every adjective takes <b class="hl">-er</b> / am <b class="hl">-sten</b> — even long ones (no "more interesting"): interessant → interessant<b>er</b> → am interessant<b>esten</b>.</p>
+<p>Short words often add an umlaut: alt → <b>älter</b>, groß → <b>größer</b>, jung → <b>jünger</b>. The famous irregulars:</p>
+<ul><li>gut → <b class="hl">besser</b> → am besten</li>
+<li>gern → <b class="hl">lieber</b> → am liebsten</li>
+<li>viel → <b class="hl">mehr</b> → am meisten</li></ul>
+<div class="ex"><b>Berlin ist größer <span class="hl">als</span> Hamburg.</b><i>different → als</i></div>
+<div class="ex"><b>Sie ist genauso alt <span class="hl">wie</span> ich.</b><i>same → wie</i></div></div>`,
+`<div class="tip">"größer wie" and "größer als wie" are common street German — and instant point-loss in the exam. Different = <b>als</b>. Always.</div>`
+],quiz:[
+{q:`Berlin ist größer ___ Hamburg.`,o:["als","wie","dann"],a:0,why:`Comparing different things → <b>als</b>. ("wie" here is colloquial but wrong in the exam.)`},
+{q:`Sie ist genauso alt ___ ich.`,o:["wie","als","so"],a:0,why:`Equal things → (genauso) … <b>wie</b>.`},
+{q:`gut → ?`,o:["besser","güter","gutter"],a:0,why:`Irregular: gut → <b>besser</b> → am besten.`},
+{q:`Ich trinke ___ Tee als Kaffee.`,o:["lieber","gerner","mehr gern"],a:0,why:`gern → <b>lieber</b>. "Ich trinke lieber X" = I prefer drinking X.`},
+{q:`Das ist ___ Restaurant der Stadt.`,o:["das beste","am besten","das gutste"],a:0,why:`Before a noun the superlative declines like an adjective: <b>das beste</b> Restaurant. (am besten = adverb form.)`}
+]},
+{w:6,t:"Relative clauses: der, die, das again",tag:"Adjektive",blocks:[
+`<div class="block"><h3>Recycle your articles</h3>
+<p>Relative pronouns look like articles (der/die/das/den/dem…). Two decisions:</p>
+<ul><li><b>Gender/number</b> ← from the noun you describe</li>
+<li><b>Case</b> ← from the pronoun's job <em>inside</em> the relative clause</li></ul>
+<div class="ex"><b>Der Mann, <span class="hl">der</span> dort steht, ist mein Chef.</b><i>he stands (subject) → Nominativ der</i></div>
+<div class="ex"><b>Der Film, <span class="hl">den</span> wir gesehen haben, war toll.</b><i>we saw HIM (object) → Akkusativ den</i></div>
+<div class="ex"><b>Die Frau, <span class="hl">der</span> ich helfe, ist neu hier.</b><i>helfen + Dativ → der!</i></div>
+<p>And of course: verb at the end of the relative clause (it's a Nebensatz).</p></div>`
+],quiz:[
+{q:`Der Mann, ___ dort steht, ist mein Chef.`,o:["der","den","dem"],a:0,why:`Inside the clause he's the subject (he stands) → Nominativ: <b>der</b>.`},
+{q:`Das Buch, ___ ich gerade lese, ist spannend.`,o:["das","den","dem"],a:0,why:`Neuter + Akkusativ (I read IT) → <b>das</b>.`},
+{q:`Die Frau, ___ ich oft helfe, ist meine Nachbarin.`,o:["der","die","den"],a:0,why:`helfen + Dativ; feminine Dativ = <b>der</b>. The verb decides the case!`},
+{q:`Der Film, ___ wir gestern gesehen haben, war langweilig.`,o:["den","der","das"],a:0,why:`Masculine + Akkusativ (we saw him) → <b>den</b>.`},
+{q:`Die Leute, ___ hier wohnen, sind sehr nett.`,o:["die","denen","der"],a:0,why:`Plural + Nominativ (they live) → <b>die</b>.`}
+]},
+{w:6,t:"Adjective gauntlet",tag:"Review",blocks:[
+`<div class="block"><h3>The complete decision tree</h3>
+<ul><li><b>1.</b> What case? (Week 1–2 logic)</li>
+<li><b>2.</b> Does the article show it? der/die/das always do; ein hides masc+neut Nominativ (and neut Akk)</li>
+<li><b>3.</b> Article shows it → <b>-e</b> (easy five) or <b>-en</b> (rest). Article silent → adjective borrows the der-word letter: -er (der), -es (das)</li>
+<li><b>4.</b> Dativ? Don't think. <b>-en.</b></li></ul></div>`
+],quiz:[
+{q:`Ich habe einen interessant___ Film gesehen.`,o:["interessanten","interessanter","interessantes"],a:0,why:`einen shows Akk masc → weak <b>-en</b>.`},
+{q:`Das ist ein sehr gut___ Restaurant.`,o:["gutes","guter","guten"],a:0,why:`Neuter Nominativ, ein is silent → <b>-es</b> (from "das").`},
+{q:`Die Wohnung, ___ wir gemietet haben, ist klein.`,o:["die","der","das"],a:0,why:`Feminine + Akkusativ → <b>die</b>.`},
+{q:`Meine Schwester ist jünger ___ ich.`,o:["als","wie","von"],a:0,why:`Difference → <b>als</b>.`},
+{q:`Ich wohne in einer klein___ Stadt.`,o:["kleinen","kleine","kleiner"],a:0,why:`in + Wo? → Dativ → always <b>-en</b>: in einer klein<b>en</b> Stadt.`}
+]},
+/* ---------- WEEK 7 ---------- */
+{w:7,t:"Konjunktiv II: politeness & dreams",tag:"B1-Power",blocks:[
+`<div class="block"><h3>The subjunctive — 4 words cover 95% of it</h3>
+<p><b class="hl">würde</b> (would) + Infinitiv is the default machine: „Ich <b>würde</b> gern mehr reisen."</p>
+<p>Four verbs use their own forms instead of würde:</p>
+<ul><li>haben → <b class="hl">hätte</b> — „Ich hätte gern einen Kaffee."</li>
+<li>sein → <b class="hl">wäre</b> — „Das wäre schön!"</li>
+<li>können → <b class="hl">könnte</b> — „Könnten Sie mir helfen?"</li>
+<li>müssen/sollen → <b>müsste/sollte</b></li></ul>
+<p>Uses: <strong>politeness</strong> (Könnten Sie…? Ich hätte gern…) and <strong>unreal wishes</strong> (Wenn ich reich wäre…).</p></div>`,
+`<div class="tip">Pattern = Präteritum + umlaut: hatte→hätte, war→wäre, konnte→könnte. The dots make it hypothetical.</div>`
+],quiz:[
+{q:`___ Sie mir bitte helfen?`,o:["Könnten","Konnten","Können…?  (rude version)"],a:0,why:`Polite request → Konjunktiv II: <b>Könnten</b> Sie…? ("Konnten" = were you able, past.)`},
+{q:`Ich ___ gern mehr Zeit für meine Familie.`,o:["hätte","habe","hatte"],a:0,why:`A wish → <b>hätte</b> gern. ("hatte" = had, real past.)`},
+{q:`Wenn ich reich ___, würde ich nicht arbeiten.`,o:["wäre","war","bin"],a:0,why:`Unreal condition → Konjunktiv: wenn ich reich <b>wäre</b>.`},
+{q:`An deiner Stelle ___ ich zum Arzt gehen.`,o:["würde","werde","will"],a:0,why:`Advice ("in your place I would…") → <b>würde</b> + Infinitiv.`},
+{q:`Ich ___ gern einen Termin vereinbaren.`,o:["würde","werde","wollte"],a:0,why:`The polite formula for every phone call in Germany: Ich <b>würde</b> gern… (or "Ich möchte gern").`}
+]},
+{w:7,t:"wenn-sentences: real & unreal",tag:"B1-Power",blocks:[
+`<div class="block"><h3>Two flavours of wenn</h3>
+<p><strong>Real</strong> (likely): both sides normal present. „<b>Wenn</b> es regnet, <b class="hl">bleiben wir</b> zu Hause."</p>
+<p><strong>Unreal</strong> (dreaming): Konjunktiv II on both sides. „Wenn ich Zeit <b class="hl">hätte</b>, <b class="hl">würde</b> ich dir helfen."</p>
+<p>Structure recap: wenn-clause = verb at the end; then the main clause starts with its verb (the wenn-clause filled slot 1).</p>
+<div class="ex"><b>Wenn ich die B1-Prüfung bestehe, beantrage ich den Pass.</b><i>Real and coming soon.</i></div></div>`
+],quiz:[
+{q:`Wenn es regnet, ___ wir zu Hause.`,o:["bleiben","wir bleiben","blieben"],a:0,why:`wenn-clause = slot 1 → main clause verb-first: <b>bleiben</b> wir.`},
+{q:`Wenn ich Zeit hätte, ___ ich dir helfen.`,o:["würde","werde","will"],a:0,why:`Unreal → Konjunktiv on both sides: hätte … <b>würde</b> helfen.`},
+{q:`Ich rufe dich an, wenn ich zu Hause ___.`,o:["bin","bin sein","sein"],a:0,why:`wenn-clause: conjugated verb at the end → … wenn ich zu Hause <b>bin</b>.`},
+{q:`Wenn ich du ___, würde ich mehr lernen.`,o:["wäre","bin","war"],a:0,why:`"If I were you" — unreal → <b>wäre</b>.`},
+{q:`Was würdest du machen, wenn du eine Million ___?`,o:["hättest","hast","hattest"],a:0,why:`Unreal dream → Konjunktiv: wenn du eine Million <b>hättest</b>.`}
+]},
+{w:7,t:"Passiv: when the doer doesn't matter",tag:"B1-Power",blocks:[
+`<div class="block"><h3>werden + Partizip II</h3>
+<p>Focus on the action, not who does it: <b class="hl">werden</b> in position 2, participle at the end.</p>
+<div class="ex"><b>Hier <span class="hl">wird</span> Deutsch <span class="hl">gesprochen</span>.</b><i>German is spoken here.</i></div>
+<div class="ex"><b>Das Haus <span class="hl">wurde</span> 1990 <span class="hl">gebaut</span>.</b><i>Past passive: wurde + participle.</i></div>
+<p>If you must name the doer: <b>von</b> + Dativ. „Das Brot wird <b class="hl">vom</b> Bäcker gebacken."</p>
+<p>You mostly need to <em>recognize</em> passive at B1 (it's everywhere in official letters!) and produce simple ones.</p></div>`,
+`<div class="tip">Amtsdeutsch decoder: „Der Antrag wird bearbeitet" = they're processing your application. „Sie werden informiert" = they'll tell you. Bureaucracy speaks passive.</div>`
+],quiz:[
+{q:`Das Haus ___ 1990 gebaut.`,o:["wurde","wird","ist"],a:0,why:`Past passive → <b>wurde</b> + Partizip: wurde … gebaut.`},
+{q:`Hier ___ Deutsch gesprochen.`,o:["wird","werden","ist"],a:0,why:`Present passive, singular subject (Deutsch) → <b>wird</b> gesprochen.`},
+{q:`Die Autos ___ in Deutschland produziert.`,o:["werden","wird","sind"],a:0,why:`Plural subject → <b>werden</b> produziert.`},
+{q:`Das Brot wird ___ Bäcker gebacken.`,o:["vom","von den","beim"],a:0,why:`Doer in passive: von + Dativ → von dem = <b>vom</b> Bäcker.`},
+{q:`Ihr Antrag ___ gerade bearbeitet.`,o:["wird","wurde (right now)","ist"],a:0,why:`Happening now → present passive: <b>wird</b> bearbeitet. Straight from a real Amt letter.`}
+]},
+{w:7,t:"Infinitiv mit zu",tag:"B1-Power",blocks:[
+`<div class="block"><h3>When verbs stack, zu glues them</h3>
+<p>After verbs like <b>versuchen, hoffen, vergessen, anfangen, aufhören</b>, and phrases like <b>Lust haben, Zeit haben, es ist wichtig</b> → comma (usually) + <b class="hl">zu</b> + Infinitiv at the end.</p>
+<div class="ex"><b>Ich versuche, jeden Tag Deutsch <span class="hl">zu</span> sprechen.</b></div>
+<div class="ex"><b>Ich habe keine Lust <span class="hl">zu</span> arbeiten.</b></div>
+<p>Separable verbs sandwich the zu: ein<b class="hl">zu</b>kaufen, auf<b class="hl">zu</b>stehen. And after modals: <strong>never</strong> zu — „Ich muss gehen", not "zu gehen".</p></div>`
+],quiz:[
+{q:`Ich versuche, mehr Deutsch ___ sprechen.`,o:["zu","für","um"],a:0,why:`versuchen + <b>zu</b> + Infinitiv at the end.`},
+{q:`Ich habe keine Lust ___.`,o:["zu arbeiten","arbeiten zu","zu arbeite"],a:0,why:`Lust haben + <b>zu arbeiten</b> — zu before the infinitive.`},
+{q:`Vergiss nicht, Brot ___!`,o:["einzukaufen","zu einkaufen","einkaufen zu"],a:0,why:`Separable verb: zu goes INSIDE → ein<b>zu</b>kaufen.`},
+{q:`Ich muss jetzt leider ___.`,o:["gehen","zu gehen","gegangen"],a:0,why:`Modals take a bare infinitive — no zu: Ich muss <b>gehen</b>.`},
+{q:`Es ist wichtig, pünktlich ___ sein.`,o:["zu","für","bis"],a:0,why:`es ist wichtig + <b>zu</b> sein. Also very German advice.`}
+]},
+{w:7,t:"Genitiv: the recognition round",tag:"B1-Power",blocks:[
+`<div class="block"><h3>The "of the" case</h3>
+<p>Possession between nouns: <b class="hl">des</b> (masc/neut, noun +s) and <b class="hl">der</b> (fem/plural).</p>
+<div class="ex"><b>das Auto <span class="hl">des</span> Mann<span class="hl">es</span></b><i>the man's car</i></div>
+<div class="ex"><b>die Tasche <span class="hl">der</span> Frau</b><i>the woman's bag</i></div>
+<p>Three prepositions take Genitiv: <b class="hl">wegen</b> (because of), <b class="hl">trotz</b> (despite), <b class="hl">während</b> (during): „wegen des Wetters", „während der Pause".</p>
+<p>Spoken German often dodges with von + Dativ („das Auto von meinem Vater") — fine for speaking, but the exam wants you to recognize Genitiv in texts.</p></div>`
+],quiz:[
+{q:`das Auto ___ Mannes`,o:["des","dem","der"],a:0,why:`Masculine Genitiv → <b>des</b> Mannes (noun takes -es too).`},
+{q:`die Tasche ___ Frau`,o:["der","die","des"],a:0,why:`Feminine Genitiv → <b>der</b> Frau.`},
+{q:`wegen ___ schlechten Wetters`,o:["des","dem","das"],a:0,why:`wegen + Genitiv: <b>des</b> Wetters.`},
+{q:`während ___ Pause`,o:["der","die","des"],a:0,why:`während + Genitiv, feminine → <b>der</b> Pause.`},
+{q:`trotz ___ Regens gehen wir raus.`,o:["des","dem","den"],a:0,why:`trotz + Genitiv → <b>des</b> Regens.`}
+]},
+/* ---------- WEEK 8 ---------- */
+{w:8,t:"Reflexive verbs: mich or mir?",tag:"Endspurt",blocks:[
+`<div class="block"><h3>Verbs that point back at you</h3>
+<p>Many German verbs need a mirror pronoun: <b>sich freuen, sich treffen, sich ärgern, sich interessieren, sich beeilen</b>.</p>
+<div class="ex"><b>Ich freue <span class="hl">mich</span> auf das Wochenende.</b></div>
+<div class="ex"><b>Wir treffen <span class="hl">uns</span> um acht.</b></div>
+<p>Default = Akkusativ (mich, dich, sich…). It flips to Dativ (<b class="hl">mir</b>, dir) only when there's ANOTHER object in the sentence:</p>
+<div class="ex"><b>Ich wasche <span class="hl">mich</span>. → Ich wasche <span class="hl">mir</span> die Hände.</b><i>"die Hände" took the Akkusativ slot → ich becomes mir.</i></div></div>`
+],quiz:[
+{q:`Ich freue ___ auf deinen Besuch.`,o:["mich","mir","sich"],a:0,why:`sich freuen + Akkusativ reflexive: ich freue <b>mich</b>.`},
+{q:`Wir treffen ___ um 8 Uhr vor dem Kino.`,o:["uns","sich","euch"],a:0,why:`wir → <b>uns</b>. (sich is only for er/sie/es/Sie.)`},
+{q:`Er interessiert ___ für Geschichte.`,o:["sich","ihm","ihn"],a:0,why:`Third person reflexive is always <b>sich</b>.`},
+{q:`Ich wasche ___ die Hände.`,o:["mir","mich","meine"],a:0,why:`"die Hände" is already the Akkusativ object → reflexive flips to Dativ: <b>mir</b>.`},
+{q:`___ dich, wir sind spät dran!`,o:["Beeil","Beeilst","Beeile dir"],a:0,why:`Imperative of sich beeilen: <b>Beeil</b> dich!`}
+]},
+{w:8,t:"Indirect questions: sound diplomatic",tag:"Endspurt",blocks:[
+`<div class="block"><h3>The polite wrapper</h3>
+<p>Wrap any question in „Wissen Sie, …" / „Können Sie mir sagen, …" — and the verb moves to the end (it's a Nebensatz):</p>
+<div class="ex"><b>Wo ist der Bahnhof? → Können Sie mir sagen, wo der Bahnhof <span class="hl">ist</span>?</b></div>
+<p>Yes/no questions get wrapped with <b class="hl">ob</b> (whether):</p>
+<div class="ex"><b>Kommt er? → Ich weiß nicht, <span class="hl">ob</span> er <span class="hl">kommt</span>.</b></div>
+<p>This structure is exam gold: it appears in the letter (Könnten Sie mir mitteilen, ob…) AND makes your speaking sound B1+.</p></div>`
+],quiz:[
+{q:`Ich weiß nicht, ___ er heute kommt.`,o:["ob","wenn","dass"],a:0,why:`Wrapped yes/no question ("does he come?") → <b>ob</b>. (wenn = if/when-condition, dass = that-statement.)`},
+{q:`Können Sie mir sagen, wo ___?`,o:["der Bahnhof ist","ist der Bahnhof","der Bahnhof sein"],a:0,why:`Indirect question = Nebensatz → verb at the end: wo der Bahnhof <b>ist</b>.`},
+{q:`Ich frage mich, warum sie nicht ___.`,o:["antwortet","antwortet sie","antworten"],a:0,why:`Verb at the end, conjugated: warum sie nicht <b>antwortet</b>.`},
+{q:`Weißt du, ___ das Ticket kostet?`,o:["wie viel","ob","wenn"],a:0,why:`The original question has a W-word (Wie viel kostet…?) → keep it: <b>wie viel</b>.`},
+{q:`Er möchte wissen, ___ du morgen Zeit hast.`,o:["ob","wann ob","dass"],a:0,why:`"Do you have time?" is yes/no → <b>ob</b> du Zeit hast.`}
+]},
+{w:8,t:"als vs. wenn vs. wann",tag:"Endspurt",blocks:[
+`<div class="block"><h3>Three ways to say "when"</h3>
+<ul><li><b class="hl">als</b> — ONE moment/period in the past: „<b>Als</b> ich ein Kind war…"</li>
+<li><b class="hl">wenn</b> — repeated events or present/future: „Immer <b>wenn</b> ich müde bin…", „<b>Wenn</b> du kommst…"</li>
+<li><b class="hl">wann</b> — only in questions: „<b>Wann</b> kommst du?"</li></ul>
+<p>Timeline glue for stories: <b>bevor</b> (before), <b>nachdem</b> (after), <b>während</b> (while) — all send the verb to the end.</p>
+<div class="ex"><b>Bevor ich schlafe, lese ich. · Nachdem wir gegessen haben, gehen wir spazieren.</b></div></div>`,
+`<div class="tip">Past + happened once → als. Everything gets easier with the test phrase „jedes Mal": if you can add it, use wenn.</div>`
+],quiz:[
+{q:`___ ich ein Kind war, wohnte ich in Lahore.`,o:["Als","Wenn","Wann"],a:0,why:`One period in the past → <b>Als</b>.`},
+{q:`___ kommst du morgen vorbei?`,o:["Wann","Wenn","Als"],a:0,why:`Direct question → <b>Wann</b>.`},
+{q:`Immer ___ ich müde bin, trinke ich Kaffee.`,o:["wenn","als","wann"],a:0,why:`Repeated ("immer") → <b>wenn</b>.`},
+{q:`Bevor ich schlafe, ___ ich noch ein bisschen.`,o:["lese","ich lese","gelesen"],a:0,why:`Bevor-clause fills slot 1 → main clause verb-first: <b>lese</b> ich.`},
+{q:`Which is correct?`,o:["Nachdem wir gegessen haben, gehen wir spazieren.","Nachdem wir haben gegessen, gehen wir spazieren.","Nachdem gegessen wir haben, wir gehen spazieren."],a:0,why:`nachdem = Nebensatz → conjugated verb LAST: … gegessen <b>haben</b>, then main clause verb-first.`}
+]},
+{w:8,t:"The B1 letter: paint by numbers",tag:"Endspurt",blocks:[
+`<div class="block"><h3>The writing exam is a template</h3>
+<p><strong>Formal</strong> (complaint, request, Amt):</p>
+<ul><li>Open: <b class="hl">Sehr geehrte Damen und Herren,</b></li>
+<li>…then lowercase! „<b>i</b>ch schreibe Ihnen, weil…"</li>
+<li>Body movers: „Ich habe Ihre Anzeige gelesen." · „Ich hätte eine Frage zu…" · „Könnten Sie mir bitte mitteilen, ob…"</li>
+<li>Close: „Vielen Dank im Voraus." + <b class="hl">Mit freundlichen Grüßen</b> (no comma, no period!)</li></ul>
+<p><strong>Informal</strong>: Liebe Anna / Lieber Ali, … Viele Grüße / Liebe Grüße.</p></div>`,
+`<div class="tip">Score machine: one weil-sentence + one Könnten-Sie-question + one wenn-sentence per letter. Structure points are the easiest points in the whole exam.</div>`
+],quiz:[
+{q:`Formal letter to an unknown company — the opening?`,o:["Sehr geehrte Damen und Herren,","Liebe Firma,","Hallo zusammen,"],a:0,why:`Unknown recipient, formal → <b>Sehr geehrte Damen und Herren,</b>`},
+{q:`After "Sehr geehrte Damen und Herren," the next word is…`,o:["ich (lowercase)","Ich (capital)","ICH"],a:0,why:`After the comma the sentence continues → lowercase: „…, <b>i</b>ch schreibe Ihnen…"`},
+{q:`Formal closing?`,o:["Mit freundlichen Grüßen","Tschüss","Bis bald!"],a:0,why:`<b>Mit freundlichen Grüßen</b> — and no punctuation after it.`},
+{q:`Ich schreibe Ihnen, ___ ich eine Frage zu meiner Rechnung habe.`,o:["weil","denn","deshalb"],a:0,why:`Verb at the end (habe) → <b>weil</b>. The single most useful letter sentence.`},
+{q:`___ Sie mir bitte die Informationen schicken?`,o:["Könnten","Können Sie mal","Schicken"],a:0,why:`Polite formal request → Konjunktiv II: <b>Könnten</b> Sie…?`}
+]},
+{w:8,t:"Endgegner: the grand review",tag:"Review",blocks:[
+`<div class="block"><h3>Everything, mixed</h3>
+<p>Eight questions across all 8 weeks. If you clear this and your Fehler-Deck is empty, your grammar is B1-ready — from here it's vocabulary, listening practice, and Modelltests.</p></div>`
+],quiz:[
+{q:`Ich helfe gern ___ alten Frau.`,o:["der","die","dem"],a:0,why:`helfen + Dativ, feminine → <b>der</b> (W1).`},
+{q:`Wir warten seit 20 Minuten ___ den Bus.`,o:["auf","für","an"],a:0,why:`warten <b>auf</b> + Akk — fixed pair (W2).`},
+{q:`Morgen ___ ich zum Arzt gehen.`,o:["muss","musse","müsse"],a:0,why:`Time in slot 1 → modal in slot 2: Morgen <b>muss</b> ich… (W3+W5).`},
+{q:`Sie ist gestern spät nach Hause ___.`,o:["gekommen","gekommt","kommen"],a:0,why:`kommen → ist <b>gekommen</b> (W4).`},
+{q:`Das ist der Mann, ___ mir geholfen hat.`,o:["der","den","dem"],a:0,why:`Subject inside the clause (he helped) → <b>der</b> (W6).`},
+{q:`Wenn ich mehr Zeit hätte, ___ ich jeden Tag lernen.`,o:["würde","werde","will"],a:0,why:`Unreal → <b>würde</b> (W7).`},
+{q:`Ich weiß nicht, ___ ich die Prüfung bestehe.`,o:["ob","wenn","dass"],a:0,why:`Wrapped yes/no question → <b>ob</b> (W8). But you will.`},
+{q:`Ich lerne jeden Tag Grammatik, ___ ich die B1-Prüfung bestehen will.`,o:["weil","denn","deshalb"],a:0,why:`Verb at the end (will) → <b>weil</b>. Und genau deshalb wirst du bestehen. 🎓`}
+]}
+];
+
+/* ================= REFERENCE ================= */
+const REFERENCE = `
+<button class="back" onclick="go('home')">← Zurück</button>
+<div class="lesson-head"><div class="eyebrow">Spickzettel</div><h1 class="disp">The whole system on one page</h1></div>
+<div class="block"><h3>Articles by case</h3><div class="tablewrap"><table class="g">
+<tr><th></th><th>masc</th><th>fem</th><th>neut</th><th>plural</th></tr>
+<tr><td>Nom (wer?)</td><td>der / ein</td><td>die / eine</td><td>das / ein</td><td>die</td></tr>
+<tr><td>Akk (wen?)</td><td><b>den / einen</b></td><td>die / eine</td><td>das / ein</td><td>die</td></tr>
+<tr><td>Dat (wem?)</td><td><b>dem</b></td><td><b>der</b></td><td><b>dem</b></td><td><b>den +n</b></td></tr>
+<tr><td>Gen (wessen?)</td><td><b>des +s</b></td><td><b>der</b></td><td><b>des +s</b></td><td><b>der</b></td></tr></table></div></div>
+<div class="block"><h3>Pronouns</h3><div class="tablewrap"><table class="g">
+<tr><th>Nom</th><th>Akk</th><th>Dat</th></tr>
+<tr><td>ich</td><td>mich</td><td>mir</td></tr><tr><td>du</td><td>dich</td><td>dir</td></tr>
+<tr><td>er</td><td>ihn</td><td>ihm</td></tr><tr><td>sie</td><td>sie</td><td>ihr</td></tr>
+<tr><td>es</td><td>es</td><td>ihm</td></tr><tr><td>wir</td><td>uns</td><td>uns</td></tr>
+<tr><td>ihr</td><td>euch</td><td>euch</td></tr><tr><td>sie/Sie</td><td>sie/Sie</td><td>ihnen/Ihnen</td></tr></table></div></div>
+<div class="block"><h3>Prepositions</h3>
+<p><b>Always Akkusativ:</b> durch, ohne, gegen, für, um</p>
+<p><b>Always Dativ:</b> aus, bei, mit, nach, seit, von, zu, gegenüber</p>
+<p><b>Both (Wohin→Akk / Wo→Dat):</b> in, an, auf, über, unter, vor, hinter, neben, zwischen</p>
+<p><b>Genitiv (B1):</b> wegen, trotz, während</p></div>
+<div class="block"><h3>Word order rules</h3>
+<ul><li><b>Main clause:</b> verb is ALWAYS position 2. Front anything else → subject jumps behind the verb.</li>
+<li><b>Bracket:</b> haben/werden/modal in position 2 … participle/infinitive at the very end.</li>
+<li><b>weil, dass, wenn, obwohl, ob, als, nachdem, bevor:</b> verb goes to the END.</li>
+<li><b>deshalb, trotzdem, dann:</b> count as position 1 → verb right after.</li>
+<li><b>denn, und, oder, aber:</b> position 0 → normal order after them.</li>
+<li><b>TeKaMoLo:</b> Time before Cause before Manner before Place.</li></ul></div>
+<div class="block"><h3>Perfekt with sein</h3>
+<p>Movement A→B or change of state: gegangen, gefahren, gekommen, geflogen, aufgestanden, eingeschlafen, gestorben, passiert — plus <b>geblieben</b> and <b>gewesen</b>.</p></div>
+<div class="block"><h3>Top irregular participles</h3>
+<p>essen→gegessen · trinken→getrunken · sehen→gesehen · lesen→gelesen · schreiben→geschrieben · nehmen→genommen · finden→gefunden · helfen→geholfen · sprechen→gesprochen · treffen→getroffen · gehen→gegangen · fahren→gefahren · bleiben→geblieben · wissen→gewusst · denken→gedacht · bringen→gebracht</p></div>
+<div class="block"><h3>Konjunktiv II survival kit</h3>
+<p><b>würde</b> + Infinitiv (default) · ich <b>hätte</b> · ich <b>wäre</b> · ich <b>könnte</b> · ich <b>müsste</b> · ich <b>sollte</b>. Polite = Könnten Sie…? / Ich hätte gern…</p></div>
+<div class="block"><h3>B1 letter formulas</h3>
+<p><b>Formal:</b> Sehr geehrte Damen und Herren, … Mit freundlichen Grüßen<br>
+<b>Informal:</b> Liebe Anna / Lieber Ali, … Viele Grüße<br>
+Openers: Ich schreibe Ihnen, weil… · Ich habe Ihre Anzeige gelesen. · Ich hätte eine Frage zu…<br>
+Movers: Könnten Sie mir bitte mitteilen, ob… · Ich würde gern wissen, wann… · Vielen Dank im Voraus.</p></div>`;
+
+/* ================= ENGINE ================= */
+const KEY="b1fahrplan";
+let S=load();
+if(!S.startDate){S.startDate=new Date().toISOString().slice(0,10);save()}
+if(!S.stats)S.stats={ans:0,good:0};
+if(!S.storySeen)S.storySeen={};
+if(!S.mastery)S.mastery={};
+Object.keys(S.done).forEach(i=>{if(!S.mastery[i])S.mastery[i]={box:1,due:new Date().toISOString().slice(0,10),c:0,w:0}});
+save();
+function load(){const d={done:{},streak:0,last:"",mistakes:[],xp:0,bosses:{},badges:{},bestBlitz:0,sound:true,day:null,plan:{},stats:{ans:0,good:0},storySeen:{},startDate:"",mastery:{}};try{return Object.assign(d,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){return d}}
+/* ---- cross-device sync (active only when hosted with server.js) ---- */
+var SYNC={on:false,t:0};
+function save(){S.rev=Date.now();localStorage.setItem(KEY,JSON.stringify(S));syncPush()}
+
+function syncPush(){
+ if(!SYNC||!SYNC.on)return;
+ clearTimeout(SYNC.t);
+ SYNC.t=setTimeout(()=>{try{fetch("/api/state",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(S)}).catch(()=>{})}catch(e){}},1500);
+}
+function initSync(){
+ if(typeof fetch==="undefined")return;
+ if(typeof location!=="undefined"&&location.protocol==="file:")return;
+ try{
+  fetch("/api/state").then(r=>{if(!r.ok)throw 0;return r.json()}).then(remote=>{
+   SYNC.on=true;
+   if(remote&&remote.rev&&(!S.rev||remote.rev>S.rev)){
+    localStorage.setItem(KEY,JSON.stringify(remote));S=load();render();
+   }else if(S.rev&&(!remote||!remote.rev||S.rev>remote.rev)){syncPush()}
+  }).catch(()=>{});
+ }catch(e){}
+}
+if(typeof navigator!=="undefined"&&navigator.serviceWorker&&typeof location!=="undefined"&&location.protocol.indexOf("http")===0){
+ try{navigator.serviceWorker.register("/sw.js").catch(()=>{})}catch(e){}
+}
+function todayStr(){return new Date().toISOString().slice(0,10)}
+function yesterdayStr(){return new Date(Date.now()-864e5).toISOString().slice(0,10)}
+
+/* ---- game config ---- */
+const RANKS=[[0,"Tourist"],[150,"Anfänger"],[400,"Azubi"],[750,"Stammgast"],[1200,"Nachbar"],[1750,"Kollege"],[2400,"Bürokrat"],[3200,"Grammatik-Polizei"],[4200,"Beamter"],[5500,"Fast-Deutscher"],[7000,"Grammatik-Meister"]];
+const METRO=["#2D9A47","#C4161C","#F08E1D","#0F8A8A","#7A4FBF","#0069B4","#98A00E","#E0529A"];
+const BADGE_DEFS=[
+ {id:"b1",icon:"🚇",label:"Linie U1 gemeistert"},{id:"b2",icon:"🚇",label:"Linie U2 gemeistert"},
+ {id:"b3",icon:"🚇",label:"Linie U3 gemeistert"},{id:"b4",icon:"🚇",label:"Linie U4 gemeistert"},
+ {id:"b5",icon:"🚇",label:"Linie U5 gemeistert"},{id:"b6",icon:"🚇",label:"Linie U6 gemeistert"},
+ {id:"b7",icon:"🚇",label:"Linie U7 gemeistert"},{id:"b8",icon:"🚇",label:"Linie U8 gemeistert"},
+ {id:"s3",icon:"🔥",label:"3-Tage-Serie"},{id:"s7",icon:"🔥",label:"7-Tage-Serie"},{id:"s14",icon:"🔥",label:"14-Tage-Serie"},
+ {id:"perfect",icon:"✨",label:"Fehlerfreie Lektion"},
+ {id:"blitz15",icon:"⚡",label:"15+ in einer Blitz-Runde"},
+ {id:"deck0",icon:"🧹",label:"Fehler-Deck leer gefegt"}
+];
+function rankInfo(){let cur=RANKS[0],next=null,lv=1;for(let i=0;i<RANKS.length;i++){if(S.xp>=RANKS[i][0]){cur=RANKS[i];lv=i+1}else{next=RANKS[i];break}}return{lv,title:cur[1],base:cur[0],next}}
+
+/* ---- sound ---- */
+let AC=null;
+function tone(f,d,type,g,delay){if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),v=AC.createGain();o.type=type||"sine";o.frequency.value=f;o.connect(v);v.connect(AC.destination);const t0=AC.currentTime+(delay||0);v.gain.setValueAtTime(g||.12,t0);v.gain.exponentialRampToValueAtTime(.001,t0+(d||.1));o.start(t0);o.stop(t0+(d||.1)+.05)}catch(e){}}
+function sndGood(c){tone(660,.08);tone(880+40*Math.min(c||0,6),.12,"sine",.12,.07)}
+function sndBad(){tone(160,.22,"square",.06)}
+function sndLevel(){[523,659,784,1047].forEach((f,i)=>tone(f,.16,"sine",.13,i*.09))}
+function sndWin(){[392,523,659,784,1047].forEach((f,i)=>tone(f,.18,"sine",.13,i*.1))}
+
+/* ---- effects ---- */
+function confetti(){
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const cv=document.createElement("canvas");cv.className="confetti";document.body.appendChild(cv);
+ const x=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;
+ const cols=["#2D9A47","#C4161C","#F08E1D","#0069B4","#E0529A","#F2C230"];
+ const ps=Array.from({length:130},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.3,vy:2+Math.random()*3.5,vx:-1.5+Math.random()*3,s:4+Math.random()*5,c:cols[Math.floor(Math.random()*cols.length)],r:Math.random()*6.3}));
+ let t=0;(function f(){x.clearRect(0,0,cv.width,cv.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++t<140)requestAnimationFrame(f);else cv.remove()})();
+}
+function toast(msg){const d=document.createElement("div");d.className="toast";d.innerHTML=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+/* ---- xp & badges ---- */
+function addXP(n){const before=rankInfo().lv;S.xp+=n;const after=rankInfo();if(after.lv>before){sndLevel();confetti();toast(`⬆️ Aufstieg! <b>Level ${after.lv} — ${after.title}</b>`)}save();updateTop()}
+function award(id,label){if(S.badges[id])return;S.badges[id]=true;save();const b=BADGE_DEFS.find(x=>x.id===id);toast(`${b?b.icon:"🏅"} Abzeichen: <b>${label}</b>`)}
+function touchStreak(){const t=todayStr();if(S.last!==t){S.streak=(S.last===yesterdayStr())?S.streak+1:1;S.last=t;save();if(S.streak>=3)award("s3","3-Tage-Serie");if(S.streak>=7)award("s7","7-Tage-Serie");if(S.streak>=14)award("s14","14-Tage-Serie");return true}return false}
+
+/* ---- unlocking ---- */
+function weekStart(w){return LESSONS.findIndex(l=>l.w===w)}
+function weekUnlocked(w){return w===1||!!S.bosses[w-1]}
+function lessonUnlocked(i){const l=LESSONS[i];if(!weekUnlocked(l.w))return false;if(!S.done[i]&&gateBlocked())return false;for(let j=weekStart(l.w);j<i;j++){if(!S.done[j])return false}return true}
+function bossReady(w){return LESSONS.every((l,i)=>l.w!==w||S.done[i])}
+
+/* ---- mastery: spaced repetition with gates ---- */
+const BOX_DAYS=[1,2,4,7];
+const BOX_NAMES=["🔁 in Übung","📗 wird sicher","📘 fast sicher","⭐ gemeistert"];
+function addDays(n){return new Date(Date.now()+n*864e5).toISOString().slice(0,10)}
+function masteryInit(i){if(!S.mastery[i]){S.mastery[i]={box:0,due:addDays(1),c:0,w:0};save()}}
+function dueList(){return Object.keys(S.mastery).filter(i=>S.mastery[i].due<=todayStr()).sort((a,b)=>S.mastery[a].due<S.mastery[b].due?-1:1).slice(0,5).map(Number)}
+function weakList(){return Object.keys(S.mastery).filter(i=>S.mastery[i].box===0&&S.mastery[i].due>todayStr()).map(Number)}
+function weakCount(){return Object.keys(S.mastery).filter(i=>S.mastery[i].box===0).length}
+function questionsFor(li,n){let pool=[...LESSONS[li].quiz];if(typeof REVISION!=="undefined")REVISION.forEach(r=>{if(r.l===li)pool.push(r)});return shuffled(pool).map(x=>x[1]).slice(0,n).map(q=>({...q,li}))}
+function mastLabel(i){const m=S.mastery[i];return m?" · "+BOX_NAMES[m.box]:""}
+function readiness(){const wts=[.3,.55,.8,1];let s=0;for(let i=0;i<LESSONS.length;i++){const m=S.mastery[i];if(m)s+=wts[m.box];else if(S.done[i])s+=.3}return Math.round(s/LESSONS.length*100)}
+function gateBlocked(){return dueList().length>0||weakCount()>2}
+function nextTask(){
+ if(dueList().length)return{type:"check",n:dueList().length};
+ if(weakCount()>2)return{type:"strengthen",n:weakList().length};
+ for(let w=1;w<=WEEKS.length;w++){if(!weekUnlocked(w))break;const idx=LESSONS.findIndex((l,i)=>l.w===w&&!S.done[i]);if(idx>=0)return{type:"lesson",i:idx};if(!S.bosses[w])return{type:"boss",w}}
+ return{type:"done"}
+}
+
+/* ---- app shell ---- */
+const app=document.getElementById("app");
+let view={name:"home"};let BLT=null;
+function go(name,arg){if(BLT){clearInterval(BLT);BLT=null}if(typeof stopStadt==="function")stopStadt();view={name,arg};window.scrollTo(0,0);render()}
+function toggleSound(){S.sound=!S.sound;save();updateTop();if(S.sound)tone(660,.08)}
+function updateTop(){
+ const r=rankInfo();
+ document.getElementById("streakN").textContent=S.streak;
+ document.getElementById("xpN").textContent=S.xp;
+ document.getElementById("lvN").textContent="Lv "+r.lv;
+ document.getElementById("sndBtn").textContent=S.sound?"🔊":"🔇";
+ const done=Object.keys(S.done).length;
+ document.getElementById("pfill").style.width=(done/LESSONS.length*100)+"%";
+}
+function esc(s){return s.replace(/</g,"&lt;")}
+function fmtQ(q){return q.replace(/___/g,'<span class="gap">___</span>')}
+
+/* ---- vocab glosses: hover/tap any dotted word ---- */
+const VOCAB={
+abend:"der Abend = evening",angst:"die Angst = fear",anrede:"die Anrede = salutation",antrag:"der Antrag = application",antwort:"die Antwort = answer",apfel:"der Apfel = apple",arbeit:"die Arbeit = work",arbeiten:"arbeiten = to work",arzt:"der Arzt = doctor",
+aufgestanden:"got up (aufstehen)",aufgewacht:"woke up (aufwachen)",auto:"das Auto = car",autos:"die Autos = cars",bald:"soon",bearbeitet:"processed (bearbeiten)",bekommen:"to get / receive",bestehe:"pass (bestehen = to pass)",bestehen:"to pass (an exam)",besteht:"passes (bestehen)",
+bestellt:"ordered (bestellen)",besuch:"der Besuch = visit",besuchen:"to visit",bevor:"before",bild:"das Bild = picture",bisschen:"ein bisschen = a little",bitte:"please",bleibe:"stay (bleiben)",bleiben:"to stay",brauche:"need (brauchen)",brief:"der Brief = letter",
+bringt:"brings (bringen)",brot:"das Brot = bread",bruder:"der Bruder = brother",buch:"das Buch = book",bus:"der Bus = bus",bäcker:"der Bäcker = baker",bäckerei:"die Bäckerei = bakery",bäume:"die Bäume = trees",bücher:"die Bücher = books",bürgermeister:"der Bürgermeister = mayor",
+chance:"die Chance = chance",chef:"der Chef = boss",chefin:"die Chefin = boss (female)",damen:"die Damen = ladies",danach:"after that",dank:"der Dank = thanks",danke:"thank (danken)",dann:"then",denkst:"think (denken)",deutschland:"Germany",dieses:"this",dort:"there",
+dran:"spät dran = running late",draußen:"outside",drüben:"over there",döner:"der Döner = kebab",ecke:"die Ecke = corner",eltern:"die Eltern = parents",endlich:"finally",erinnere:"remember (sich erinnern)",erst:"first / only",essen:"essen = to eat",
+fahre:"go/drive (fahren)",fahren:"to drive / go",fahrrad:"das Fahrrad = bicycle",familie:"die Familie = family",fenster:"das Fenster = window",film:"der Film = movie",flasche:"die Flasche = bottle",formular:"das Formular = form",fotos:"die Fotos = photos",
+frage:"die Frage = question",fragt:"asks (fragen)",frau:"die Frau = woman / Mrs",freue:"sich freuen = to be glad",freuen:"sich freuen = to be glad / look forward",freund:"der Freund = friend",früh:"early",früher:"in the past / earlier",fußball:"der Fußball = football",fünf:"five",fährt:"drives/goes (fahren)",
+ganze:"whole",ganzen:"whole",gast:"der Gast = guest",gebacken:"baked (backen)",gebaut:"built (bauen)",gebe:"give (geben)",geben:"to give",geblieben:"stayed (bleiben)",geduscht:"showered (duschen)",geehrte:"Sehr geehrte… = Dear… (formal)",gefrühstückt:"had breakfast (frühstücken)",
+gefällt:"pleases (gefallen = to please)",gegangen:"gone (gehen)",gehe:"go (gehen)",gehen:"to go",geholfen:"helped (helfen)",gehört:"belongs (gehören)",gekommen:"came (kommen)",geliefert:"delivered (liefern)",gemietet:"rented (mieten)",gemüse:"das Gemüse = vegetables",
+genauso:"just as",gerade:"right now",gern:"gladly / like to",geschenk:"das Geschenk = gift",geschichte:"die Geschichte = history / story",geschlafen:"slept (schlafen)",gesehen:"seen (sehen)",gesprochen:"spoken (sprechen)",gestern:"yesterday",getanzt:"danced (tanzen)",geht:"goes (gehen)",
+gibt:"es gibt = there is",glaube:"believe (glauben)",glaubst:"believe (glauben)",gleich:"right away",grammatik:"die Grammatik = grammar",größer:"bigger",grün:"green",gut:"good",guten:"good",haare:"die Haare = hair",handy:"das Handy = mobile phone",hatte:"had (haben)",
+haus:"das Haus = house",hause:"nach Hause = (to) home",helfe:"help (helfen)",helfen:"to help",her:"komm her = come here",herren:"die Herren = gentlemen",heute:"today",hier:"here",hilft:"helps (helfen)",hoffe:"hope (hoffen)",hund:"der Hund = dog",hunden:"dogs (Dativ)",
+hände:"die Hände = hands",hängt:"hangs (hängen)",hätte:"would have (haben)",hör:"hör auf = stop! (aufhören)",idee:"die Idee = idea",immer:"always",informatik:"die Informatik = computer science",informationen:"die Informationen = information",ins:"in das = into the",
+interessant:"interesting",interessiere:"sich interessieren = to be interested",interessiert:"is interested (sich interessieren)",jahr:"das Jahr = year",jahren:"years",jeden:"every",jetzt:"now",job:"der Job = job",jünger:"younger",kaffee:"der Kaffee = coffee",
+kann:"can (können)",kannst:"can (können)",katze:"die Katze = cat",kauft:"buys (kaufen)",kellner:"der Kellner = waiter",kind:"das Kind = child",kinder:"die Kinder = children",kino:"das Kino = cinema",klein:"small",kochen:"to cook",kollege:"der Kollege = colleague",kollegen:"colleagues",
+komme:"come (kommen)",kommen:"to come",kommst:"come (kommen)",kommt:"comes (kommen)",kostet:"costs (kosten)",krank:"sick",kuchen:"der Kuchen = cake",kurz:"short / briefly",kälter:"colder",können:"can / to be able to",kühlschrank:"der Kühlschrank = fridge",
+laden:"der Laden = shop",lampe:"die Lampe = lamp",lange:"long (time)",langsamer:"slower",langweilig:"boring",laut:"loud",leben:"to live",lehrer:"der Lehrer = teacher",leider:"unfortunately",leihen:"to lend",leise:"quiet",lerne:"learn (lernen)",lernen:"to learn",lernt:"learns (lernen)",
+lese:"read (lesen)",letzten:"last",leute:"die Leute = people",licht:"das Licht = light",liebe:"love (lieben)",liegt:"lies (liegen)",lust:"Lust haben = to feel like",machen:"to do / make",machst:"do (machen)",mai:"der Mai = May",manchmal:"sometimes",mann:"der Mann = man",mannes:"of the man (Genitiv)",
+mantel:"der Mantel = coat",meer:"das Meer = sea",mehr:"more",million:"die Million = million",minuten:"die Minuten = minutes",morgen:"tomorrow / der Morgen = morning",muss:"must (müssen)",möchte:"would like (möchten)",müde:"tired",nachbarin:"die Nachbarin = neighbor (f)",
+nachricht:"die Nachricht = message",nehme:"take (nehmen)",nett:"nice",neu:"new",neuen:"new",nichts:"nothing",nächste:"next",obwohl:"although",offen:"open",oft:"often",oma:"die Oma = grandma",paket:"das Paket = parcel",parken:"to park",party:"die Party = party",
+pass:"der Pass = passport",passiert:"happened (passieren)",pause:"die Pause = break",pflanzen:"to plant",pilot:"der Pilot = pilot",plan:"der Plan = plan",platz:"der Platz = seat / place",praktikantin:"die Praktikantin = intern (f)",problem:"das Problem = problem",
+produziert:"produced (produzieren)",prüfung:"die Prüfung = exam",putz:"clean! (putzen)",pünktlich:"on time",rauchen:"to smoke",raus:"out(side)",rechnung:"die Rechnung = bill",recht:"recht haben = to be right",regens:"of the rain (Genitiv)",regenschirm:"der Regenschirm = umbrella",
+regnet:"rains (regnen)",reich:"rich",renoviert:"renovated (renovieren)",restaurant:"das Restaurant",rot:"red",rufe:"call (rufen / anrufen)",ruft:"calls (rufen)",sagen:"to say",sagt:"says (sagen)",salat:"der Salat = salad",salz:"das Salz = salt",samstag:"der Samstag = Saturday",
+schicken:"to send",schirm:"der Schirm = umbrella",schlafe:"sleep (schlafen)",schlafen:"to sleep",schlecht:"bad",schlechten:"bad",schläft:"sleeps (schlafen)",schlüssel:"der Schlüssel = key",schmeckt:"tastes (schmecken)",schneit:"snows (schneien)",schreibe:"write (schreiben)",
+schwarz:"black",schwester:"die Schwester = sister",schwimmen:"to swim",schön:"beautiful / nice",schönst:"most beautiful",schüler:"der Schüler = pupil",sehe:"see (sehen)",sehen:"to see",siehst:"see (sehen)",sofa:"das Sofa = sofa",sommer:"der Sommer = summer",sonntag:"der Sonntag = Sunday",
+spannend:"exciting",spazieren:"spazieren gehen = go for a walk",spreche:"speak (sprechen)",sprechen:"to speak",springt:"jumps (springen)",spät:"late",später:"later",stadt:"die Stadt = city",stau:"der Stau = traffic jam",staus:"of the traffic jam",stehe:"stand (stehen)",steht:"stands (stehen)",
+stell:"put! (stellen)",stelle:"an deiner Stelle = in your place",suchen:"to look for",tag:"der Tag = day",tasche:"die Tasche = bag",team:"das Team",tee:"der Tee = tea",termin:"der Termin = appointment",teuer:"expensive",ticket:"das Ticket",tisch:"der Tisch = table",
+treffen:"to meet",trinke:"drink (trinken)",trotz:"despite",trägt:"wears (tragen)",träumt:"dreams (träumen)",turm:"der Turm = tower",türkei:"die Türkei = Turkey",uhr:"die Uhr = o'clock / clock",umzug:"der Umzug = move (relocation)",urlaub:"der Urlaub = vacation",
+vereinbaren:"to arrange",vergesse:"forget (vergessen)",vergiss:"forget! (vergessen)",vermieterin:"die Vermieterin = landlady",versuche:"try (versuchen)",viel:"much / a lot",vielen:"many",vorbei:"vorbeikommen = to drop by",vorsichtig:"careful",wand:"die Wand = wall",
+warte:"wait (warten)",warten:"to wait",warum:"why",wasche:"wash (waschen)",wasser:"das Wasser = water",wegen:"because of",weiß:"know (wissen)",weißt:"know (wissen)",wetters:"of the weather (Genitiv)",wichtig:"important",wieder:"again",will:"want (wollen)",wirklich:"really",
+wissen:"to know",woche:"die Woche = week",wochenende:"das Wochenende = weekend",wohne:"live (wohnen)",wohnen:"to live / reside",wohnt:"lives (wohnen)",wohnte:"lived (wohnen)",wohnung:"die Wohnung = apartment",während:"during",würde:"would",würdest:"would (du)",
+zeigt:"shows (zeigen)",zeit:"die Zeit = time",zimmer:"das Zimmer = room",zuerst:"first",zug:"der Zug = train",zusammen:"together",zähne:"die Zähne = teeth",ärgert:"sich ärgern = to be annoyed",öffnen:"to open"
+};
+function glossify(t){return t.replace(/[A-Za-zÄÖÜäöüß]+/g,m=>{const g=VOCAB[m.toLowerCase()];return g?`<span class="vw" data-g="${g}">${m}</span>`:m})}
+function vocabHint(){if(!S.storySeen.vocabHint&&document.querySelector&&document.querySelector(".vw")){S.storySeen.vocabHint=1;save();toast("💡 Gepunktete Wörter antippen = englische Bedeutung")}}
+if(document.addEventListener)document.addEventListener("click",e=>{
+ const t=e.target&&e.target.closest?e.target.closest(".vw"):null;
+ document.querySelectorAll(".vw.show").forEach(x=>{if(x!==t)x.classList.remove("show")});
+ if(t)t.classList.toggle("show");
+});
+function shuffled(arr){const a=arr.map((v,i)=>[Math.random(),v,i]);a.sort((x,y)=>x[0]-y[0]);return a}
+
+function render(){
+ updateTop();
+ if(view.name==="home")renderHome();
+ else if(view.name==="lesson")renderLesson(view.arg);
+ else if(view.name==="quiz")renderQuiz();
+ else if(view.name==="review")startReview();
+ else if(view.name==="boss")renderBoss(view.arg);
+ else if(view.name==="plan")renderPlan();
+ else if(view.name==="netz")renderNetz();
+ else if(view.name==="stadt")startStadt();
+ else if(view.name==="sieg")renderSieg();
+ else if(view.name==="ref")app.innerHTML=REFERENCE;
+}
+
+/* ---- daily missions ---- */
+function dayState(){const t=todayStr();if(!S.day||S.day.date!==t){S.day={date:t,station:false,blitz:false,listen:false,claimed:false,newT:false};save()}return S.day}
+function markNewDone(){const d=dayState();if(!d.newT){d.newT=true;save()}}
+function coreNext(){for(let w=1;w<=WEEKS.length;w++){if(!weekUnlocked(w))break;const idx=LESSONS.findIndex((l,i)=>l.w===w&&!S.done[i]);if(idx>=0)return{type:"lesson",i:idx};if(!S.bosses[w])return{type:"boss",w}}return{type:"done"}}
+function todayTask(){
+ if(dueList().length)return{type:"check",n:dueList().length};
+ if(weakCount()>2)return{type:"strengthen",n:weakList().length};
+ const nt=coreNext();
+ if(nt.type==="done")return{type:"finished",all:true};
+ if(dayState().newT)return{type:"finished"};
+ return nt;
+}
+function startToday(){
+ const t=todayTask();
+ if(t.type==="check")startCheck();
+ else if(t.type==="strengthen")startStrengthen();
+ else if(t.type==="lesson")go("lesson",t.i);
+ else if(t.type==="boss")go("boss",t.w);
+ else go("home");
+}
+function markMission(k){const d=dayState();if(!d[k]){d[k]=true;save();checkMissions()}}
+function toggleListen(){const d=dayState();d.listen=!d.listen;save();checkMissions();if(view.name==="home")renderHome()}
+function checkMissions(){const d=dayState();if(d.station&&d.blitz&&d.listen&&!d.claimed){d.claimed=true;save();toast("🎯 Tagesziel geschafft! <b>+40 XP</b>");addXP(40)}}
+
+/* ---- the B1 route ---- */
+function renderPlan(){
+ S.plan=S.plan||{};
+ const item=(id,label)=>{const c=!!S.plan[id];return `<button class="p-item ${c?"on":""}" onclick="togglePlan('${id}')"><span class="p-check">${c?"✓":""}</span><span>${label}</span></button>`};
+ app.innerHTML=`<button class="back" onclick="go('home')">← Übersicht</button>
+ <div class="lesson-head"><div class="eyebrow">Die Route</div><h1 class="disp">Dein Weg zur B1-Prüfung</h1></div>
+ <div class="block phase" style="--pc:${METRO[1]}"><h3>Schritt 0 · Sofort</h3>
+ <p><b>Prüfungstermin buchen — diese Woche.</b> Ein echter Termin in ~3 Monaten ist der stärkste Motivator im ganzen System. Deine zwei realistischen Optionen:</p>
+ <ul><li><b>DTZ</b> (Deutsch-Test für Zuwanderer) — für Leute genau in deiner Situation gemacht: Alltagsthemen, fairer Brief, an vielen Volkshochschulen auch ohne Kurs buchbar. 👉 Empfehlung.</li>
+ <li><b>telc B1 oder Goethe B1</b> — überall anerkannt, etwas schulischer. Nimm, was bei dir früher stattfindet.</li></ul></div>
+ <div class="block phase" style="--pc:${METRO[0]}"><h3>Phase 1 · Wochen 1–4 · Fundament</h3>
+ <ul><li>Jeden Tag das 🎯 Tagesziel: 1 Station + 1 Blitz + 15 Min. Hören</li>
+ <li>Linien U1–U4 meistern — Kasus, Präpositionen, Wortstellung, Vergangenheit</li>
+ <li>Hören läuft nebenbei: <b>Nachrichtenleicht</b> oder <b>Slow German</b> beim Pendeln. Nach 5 Jahren Deutschland versteht dein Ohr mehr, als du denkst.</li></ul></div>
+ <div class="block phase" style="--pc:${METRO[4]}"><h3>Phase 2 · Wochen 5–8 · Ausbau</h3>
+ <ul><li>Linien U5–U8 spielen, alle Bosse besiegen</li>
+ <li><b>1 Brief pro Woche</b> schreiben (Formeln: Tag 39) — der Brief ist der planbarste Teil der ganzen Prüfung</li>
+ <li>Fehler-Deck täglich leeren, Blitz-Rekord jagen</li></ul></div>
+ <div class="block phase" style="--pc:${METRO[3]}"><h3>Phase 3 · Wochen 9–12 · Prüfungsmodus</h3>
+ <ul><li>3 offizielle Modelltests unter echten Bedingungen — kostenlos: DTZ auf <b>bamf.de</b>, telc-Übungstest auf <b>telc.net</b>, Goethe auf <b>goethe.de</b></li>
+ <li>Sprechen simulieren: Bilder laut beschreiben, den Planungsdialog mit Kolleg:innen oder Tandempartner üben</li>
+ <li>Letzte Woche: nur noch Blitz, Fehler-Deck und Spickzettel — nichts Neues mehr</li></ul></div>
+ <div class="block"><h3>Meilensteine · je +20 XP</h3>
+ ${item("termin","Prüfungstermin gebucht (DTZ oder telc B1)")}
+ ${item("podcast","Podcast abonniert und ersten gehört")}
+ ${item("brief","Ersten Übungsbrief geschrieben")}
+ ${item("mt1","Modelltest 1 gemacht")}
+ ${item("mt2","Modelltest 2 gemacht")}
+ ${item("mt3","Modelltest 3 gemacht")}
+ ${item("sprechen","Mündliche Prüfung einmal simuliert")}
+ </div>
+ <div class="block b1final"><h3>🏁 Das echte Ende</h3>
+ <p>Dieses Spiel hat ein letztes Level, und es liegt nicht in der Stadt — es liegt im Prüfungszentrum. Wenn der große Tag vorbei ist und du bestanden hast: komm hierher zurück und drück den goldenen Knopf.</p>
+ <button class="cta gold" id="b1btn" onclick="b1Won()">🎓 ICH HABE B1 BESTANDEN!</button></div>`;
+}
+function togglePlan(id){S.plan=S.plan||{};S.planXP=S.planXP||{};const was=S.plan[id];S.plan[id]=!was;save();if(!was){sndGood(1);if(!S.planXP[id]){S.planXP[id]=true;save();addXP(20)}}renderPlan()}
+
+/* ---- home: one linear path ---- */
+function renderHome(){
+ const r=rankInfo(),due=S.mistakes.length,d=dayState(),t=todayTask();
+ const ready=readiness();
+ const dueTom=Object.keys(S.mastery).filter(i=>S.mastery[i].due<=addDays(1)).length;
+ let h=`<div class="hero"><div class="eyebrow">🔥 ${S.streak} Tage · Lv ${r.lv} ${r.title} · ${Object.keys(S.done).length}/40 Themen</div>
+ <h1 class="disp">Ein Tag. Ein Schritt.</h1></div>`;
+ if(t.type==="finished"){
+  h+=`<div class="today-card done-card"><div class="eyebrow">✓ Fertig für heute</div><h2 class="disp">${t.all?"Der Weg ist komplett 🎉":"Stark. Bis morgen!"}</h2>
+  <p>${t.all?"Jetzt zählt nur noch: festigen und der echte Termin.":`Morgen wartet: ${dueTom?`Tagescheck (${dueTom} Thema${dueTom>1?"en":""})`:"ein neues Thema"}.`}</p></div>`;
+  h+=`<button class="today-card practice-card" onclick="startPractice()">
+   <div class="eyebrow">🔄 Extra-Training · so oft du willst</div>
+   <h2 class="disp">Endlos üben</h2>
+   <p>10 Fragen pro Runde aus allem, was du kannst — schwache Themen kommen 4× öfter, deine Fehler 5×. Perfekt fürs Gym, den Bus, die Warteschlange.</p></button>`;
+  h+=`<div class="bonus-row">
+   <button class="btn-ghost" onclick="startBlitz()">⚡ Bonus: Blitz-Runde${d.blitz?" ✓":""}<small>Rekord: ${S.bestBlitz}</small></button>
+   <button class="btn-ghost" onclick="toggleListen()">🎧 15 Min gehört?${d.listen?" ✓":" antippen"}<small>Podcast zählt</small></button></div>`;
+ }else{
+  let steps=[];
+  if(dueList().length)steps.push(`🔁 Tagescheck — ${dueList().length} Thema${dueList().length>1?"en":""} festigen`);
+  else if(weakCount()>2)steps.push(`🧗 Rettungsrunde — ${weakList().length} wackelige Themen`);
+  const nt=coreNext();
+  if(!d.newT){
+   if(nt.type==="lesson")steps.push(`📖 Neues Thema: „${LESSONS[nt.i].t}“`);
+   else if(nt.type==="boss")steps.push(`⚔️ Prüfung: Linie U${nt.w}`);
+  }
+  h+=`<button class="today-card start-card" onclick="startToday()">
+   <div class="eyebrow">Heute · ca. ${4+steps.length*4} Minuten</div>
+   <h2 class="disp">▶ Los geht's</h2>
+   <div class="step-list">${steps.map((s,i)=>`<div class="step">${i+1}. ${s}</div>`).join("")}</div></button>`;
+ }
+ h+=`<div class="rank-card"><div class="baro" style="border:none;padding:0;margin:0">
+  <div class="baro-head"><span>🎯 Dein Weg zu 60%</span><b>${ready}%</b></div>
+  <div class="baro-bar"><div class="baro-fill" style="width:${Math.min(100,ready)}%"></div><div class="baro-goal"></div></div>
+  <div class="baro-note">${ready>=60?"Über der Linie — jetzt halten bis zur Prüfung! 🔥":"Jeder Tag schiebt den Balken. 60% = bestanden."}</div></div></div>`;
+ h+=`<div class="extras">
+  <button onclick="startPractice()">🔄 Üben</button>
+  <button onclick="go('stadt')">🏙️ Stadt</button>
+  <button onclick="go('review')">🧹 Fehler${due?` (${due})`:""}</button>
+  <button onclick="go('netz')">🚇 Netzplan</button>
+  <button onclick="go('plan')">🗺️ B1-Plan</button>
+  <button onclick="go('ref')">📋 Spickzettel</button>
+ </div>`;
+ h+=`<p class="footer-note">Der Fahrplan · Fortschritt liegt in diesem Browser — bleib auf einem Gerät.</p>`;
+ app.innerHTML=h;
+}
+
+/* ---- netz: the full map, now an extra view ---- */
+function renderNetz(){
+ const task=nextTask(),due=S.mistakes.length;
+ let h=`<button class="back" onclick="go('home')">← Übersicht</button>
+ <div class="lesson-head"><div class="eyebrow">Die ganze Strecke</div><h1 class="disp">Netzplan</h1></div>`;
+ const earned=BADGE_DEFS.filter(b=>S.badges[b.id]);
+ if(earned.length)h+=`<div class="badges">${earned.map(b=>`<span class="badge-chip" title="${b.label}">${b.icon}</span>`).join("")}</div>`;
+ for(let w=1;w<=WEEKS.length;w++){
+  const col=METRO[w-1],wu=weekUnlocked(w);
+  h+=`<div class="line" style="--lc:${wu?col:"var(--line)"}">
+   <div class="line-head"><span class="line-badge disp" style="background:${wu?col:"var(--muted)"}">U${w}</span><span class="week-title disp">${WEEKS[w-1]}</span>${S.bosses[w]?`<span class="line-clear">🏅</span>`:""}</div>`;
+  LESSONS.forEach((l,i)=>{if(l.w!==w)return;
+   const un=lessonUnlocked(i),dn=S.done[i],isNext=task.type==="lesson"&&task.i===i;
+   h+=`<button class="station ${un?"":"locked"}" ${un?`onclick="go('lesson',${i})"`:"disabled"}>
+    <span class="st-dot ${isNext?"next":""}" style="${dn?`background:${col};border-color:${col};color:#fff`:""}">${dn?"✓":isNext?"🚆":un?"":"🔒"}</span>
+    <span class="l-title">${l.t}<br><span class="l-tag">Tag ${i+1} · ${l.tag}${mastLabel(i)}</span></span></button>`;
+  });
+  const br=bossReady(w),bossNext=task.type==="boss"&&task.w===w;
+  h+=`<button class="station boss-st ${br?"":"locked"}" ${br?`onclick="go('boss',${w})"`:"disabled"}>
+   <span class="st-dot boss-dot ${bossNext?"next":""}" style="${S.bosses[w]?`background:${col};border-color:${col};color:#fff`:""}">${S.bosses[w]?"★":br?"⚔️":"🔒"}</span>
+   <span class="l-title">Endgegner U${w}<br><span class="l-tag">${S.bosses[w]?"besiegt":"10 Fragen · 3 Herzen"}</span></span></button></div>`;
+ }
+ h+=`<p class="footer-note">Themen-Status: 🔁 in Übung → 📗 → 📘 → ⭐ gemeistert. Der Tagescheck entscheidet.</p>`;
+ app.innerHTML=h;
+}
+
+/* ---- lesson ---- */
+function renderLesson(i){
+ const l=LESSONS[i];
+ let h=`<button class="back" onclick="go('home')">← Übersicht</button>
+ <div class="lesson-head"><div class="eyebrow">Tag ${i+1} · Linie U${l.w} · ${l.tag}</div>
+ <h1 class="disp">${l.t}</h1></div>`;
+ h+=l.blocks.join("");
+ h+=`<button class="cta" onclick="startQuiz(${i})">${S.done[i]?"Nochmal spielen":"Station spielen"} → ${l.quiz.length} Fragen</button>`;
+ app.innerHTML=h;
+}
+
+/* ---- quiz runner (lesson / review / boss / blitz) ---- */
+let Q=null;
+function startQuiz(i){Q={mode:"lesson",lesson:i,items:LESSONS[i].quiz.map(q=>({...q})),idx:0,right:0,combo:0,earned:0,t0:0};go("quiz")}
+function startCheck(){
+ const due=dueList();if(!due.length){go("home");return}
+ let items=[];due.forEach(li=>items.push(...questionsFor(li,3)));
+ Q={mode:"check",items:shuffled(items).map(x=>x[1]),idx:0,right:0,combo:0,earned:0,t0:0,perT:{},rescue:false};
+ go("quiz");
+}
+function startStrengthen(){
+ const weak=weakList().slice(0,3);if(!weak.length){go("home");return}
+ let items=[];weak.forEach(li=>items.push(...questionsFor(li,5)));
+ Q={mode:"check",items:shuffled(items).map(x=>x[1]),idx:0,right:0,combo:0,earned:0,t0:0,perT:{},rescue:true};
+ go("quiz");
+}
+function practicePool(){
+ let pool=[];const wts=[4,3,2,1];
+ Object.keys(S.done).forEach(i=>{
+  const m=S.mastery[i],w=m?wts[m.box]:2;
+  let qs=[...LESSONS[i].quiz];
+  if(typeof REVISION!=="undefined")REVISION.forEach(r=>{if(r.l==i)qs.push(r)});
+  for(let k=0;k<w;k++)pool.push(...qs);
+ });
+ S.mistakes.forEach(mq=>{for(let k=0;k<5;k++)pool.push(mq)});
+ return pool;
+}
+function startPractice(){
+ let pool=practicePool();
+ if(!pool.length)pool=[...LESSONS[0].quiz];
+ const picked=[],seen=new Set(),sh=shuffled(pool).map(x=>x[1]);
+ for(const q of sh){if(picked.length>=10)break;if(seen.has(q.q))continue;seen.add(q.q);picked.push({...q})}
+ Q={mode:"practice",items:picked,idx:0,right:0,combo:0,earned:0,t0:0};
+ go("quiz");
+}
+function startReview(){
+ if(!S.mistakes.length){app.innerHTML=`<button class="back" onclick="go('home')">← Übersicht</button><div class="empty">Fehler-Deck ist leer. 🧹<br>Falsche Antworten landen hier automatisch.</div>`;return}
+ Q={mode:"review",items:S.mistakes.map(q=>({...q})),idx:0,right:0,combo:0,earned:0,t0:0};
+ view={name:"quiz"};renderQuiz();
+}
+function renderBoss(w){
+ if(!bossReady(w)){go("home");return}
+ app.innerHTML=`<button class="back" onclick="go('home')">← Übersicht</button>
+ <div class="lesson-head"><div class="eyebrow">Endgegner · Linie U${w}</div><h1 class="disp">${WEEKS[w-1]}</h1></div>
+ <div class="block"><h3>Die Regeln</h3><ul>
+ <li>10 Zufallsfragen aus der ganzen Linie</li>
+ <li>Du hast <b>3 Herzen</b> — beim dritten Fehler ist Schluss</li>
+ <li>Sieg = 🏅 Abzeichen, <b>+150 XP</b>${w<8?` und Linie U${w+1} wird freigeschaltet`:" und das Netz ist komplett"}</li></ul></div>
+ <button class="cta" onclick="startBossRun(${w})">Kampf beginnen ⚔️</button>`;
+}
+function startBossRun(w){
+ let pool=[];LESSONS.forEach(l=>{if(l.w===w)pool.push(...l.quiz)});
+ Q={mode:"boss",week:w,items:shuffled(pool).map(x=>x[1]).slice(0,10).map(q=>({...q})),idx:0,right:0,combo:0,hearts:3,earned:0,t0:0};
+ view={name:"quiz"};window.scrollTo(0,0);renderQuiz();
+}
+function startBlitz(){
+ let pool=[];LESSONS.forEach((l,i)=>{if(S.done[i])pool.push(...l.quiz)});
+ if(typeof REVISION!=="undefined")REVISION.forEach(r=>{if(S.done[r.l])pool.push(r)});
+ if(!pool.length)pool=[...LESSONS[0].quiz];
+ Q={mode:"blitz",items:shuffled(pool).map(x=>x[1]).map(q=>({...q})),idx:0,right:0,combo:0,earned:0,end:Date.now()+60000,over:false,t0:0};
+ view={name:"quiz"};window.scrollTo(0,0);renderQuiz();
+ BLT=setInterval(()=>{
+  if(!Q||Q.over||Q.pausedAt)return;
+  const left=Q.end-Date.now(),el=document.getElementById("btimer");
+  if(el){el.textContent=Math.max(0,Math.ceil(left/1000))+"s";if(left<10000)el.classList.add("low")}
+  if(left<=0){clearInterval(BLT);BLT=null;finishBlitz()}
+ },200);
+}
+function metaRow(){
+ if(Q.mode==="lesson")return`<span>Tag ${Q.lesson+1}</span><span>${Q.idx+1} / ${Q.items.length}</span>`;
+ if(Q.mode==="check")return`<span>${Q.rescue?"🧗 Rettungsrunde":"🔁 Tagescheck"}</span><span>${Q.idx+1} / ${Q.items.length}</span>`;
+ if(Q.mode==="practice")return`<span>🔄 Üben · zählt nicht, prägt nur</span><span>${Q.idx+1} / ${Q.items.length}</span>`;
+ if(Q.mode==="review")return`<span>🧹 Fehler-Deck</span><span>${Q.idx+1} / ${Q.items.length}</span>`;
+ if(Q.mode==="boss")return`<span class="hearts" id="hearts">${"❤️".repeat(Q.hearts)}${"🖤".repeat(3-Q.hearts)}</span><span>${Q.idx+1} / ${Q.items.length}</span>`;
+ return`<span class="blitz-timer" id="btimer">${Math.max(0,Math.ceil((Q.end-Date.now())/1000))}s</span><span>⚡ ${Q.right} richtig</span>`;
+}
+function renderQuiz(){
+ if(Q.mode!=="blitz"&&Q.idx>=Q.items.length)return finishQuiz();
+ if(Q.mode==="blitz"&&Q.idx>=Q.items.length){Q.items=shuffled(Q.items).map(x=>x[1]);Q.idx=0}
+ const q=Q.items[Q.idx];Q.t0=Date.now();
+ const combo=Q.combo>=3?`<span class="combo-chip">🔥 Combo ×${1+Math.min(Math.floor(Q.combo/3),2)}</span>`:"";
+ let h=`<div class="quiz-meta">${metaRow()}</div>`;
+ if(Q.mode==="lesson"||Q.mode==="review"||Q.mode==="check"||Q.mode==="practice")h+=`<div class="qbar"><div style="width:${Q.idx/Q.items.length*100}%"></div></div>`;
+ h+=`${combo}<p class="question">${fmtQ(glossify(esc(q.q)))}</p><div id="opts">`;
+ shuffled(q.o).forEach(([r,text,origIdx])=>{h+=`<button class="opt" data-i="${origIdx}" onclick="answer(this,${origIdx})">${esc(text)}</button>`});
+ h+=`</div><div id="feedback"></div>`;
+ app.innerHTML=h;
+ vocabHint();
+}
+function answer(btn,chosen){
+ const q=Q.items[Q.idx],good=chosen===q.a,dt=Date.now()-Q.t0;
+ S.stats.ans++;if(good)S.stats.good++;
+ if(Q.mode==="check"&&q.li!=null){const p=Q.perT[q.li]=Q.perT[q.li]||{c:0,w:0};if(good)p.c++;else p.w++}
+ document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const bi=+b.dataset.i;
+  if(bi===q.a)b.classList.add("correct");else if(bi===chosen)b.classList.add("wrong")});
+ let gain=0;
+ if(good){
+  Q.right++;Q.combo++;
+  const mult=1+Math.min(Math.floor(Q.combo/3),2);
+  gain=10*mult+(dt<6000?5:0);
+  Q.earned+=gain;addXP(gain);sndGood(Q.combo);
+  if(Q.mode==="review"){S.mistakes=S.mistakes.filter(m=>m.q!==q.q);save();if(!S.mistakes.length)award("deck0","Fehler-Deck leer gefegt")}
+ }else{
+  Q.combo=0;sndBad();
+  if(!S.mistakes.some(m=>m.q===q.q)){S.mistakes.push({q:q.q,o:q.o,a:q.a,why:q.why});save()}
+  if(Q.mode==="boss"){Q.hearts--;const he=document.getElementById("hearts");if(he)he.textContent="❤️".repeat(Q.hearts)+"🖤".repeat(3-Q.hearts);
+   if(Q.hearts<=0)Q.dead=true}
+ }
+ const fb=document.getElementById("feedback");
+ if(Q.mode==="blitz"){
+  if(good){
+   fb.innerHTML=`<div class="why good"><b class="verdict">Richtig <span class="xp-pop">+${gain} XP</span></b></div>`;
+   setTimeout(()=>{if(Q&&Q.mode==="blitz"&&!Q.over){Q.idx++;renderQuiz()}},650);
+  }else{
+   Q.pausedAt=Date.now();
+   fb.innerHTML=`<div class="why bad"><b class="verdict">Falsch — die Uhr ist angehalten. Lies in Ruhe:</b>${q.why}</div>
+   <button class="cta" onclick="blitzResume()">Weiter ⚡</button>`;
+   fb.querySelector(".cta").focus();
+  }
+  return;
+ }
+ fb.innerHTML=`<div class="why ${good?"good":"bad"}"><b class="verdict">${good?`Richtig <span class="xp-pop">+${gain} XP</span>`:"Falsch — merken!"}</b>${q.why}</div>
+ <button class="cta" onclick="${Q.dead?"bossFail()":"nextQ()"}">${Q.dead||Q.idx+1>=Q.items.length?"Ergebnis →":"Weiter →"}</button>`;
+ fb.querySelector(".cta").focus();
+}
+function nextQ(){Q.idx++;renderQuiz()}
+function blitzResume(){if(Q&&Q.pausedAt){Q.end+=Date.now()-Q.pausedAt;Q.pausedAt=0;Q.idx++;renderQuiz()}}
+
+/* ---- endings ---- */
+function bossFail(){
+ app.innerHTML=`<div class="result"><div class="score disp">💀</div><h2 class="disp">Der Boss hat gewonnen</h2>
+ <p>${Q.right} richtige — du brauchst 8 von 10. Kein Stress: deine Fehler liegen im Fehler-Deck. Kurz üben, dann Revanche.</p>
+ <button class="cta" onclick="startBossRun(${Q.week})">Revanche ⚔️</button>
+ ${S.mistakes.length?`<button class="btn-ghost" style="width:100%" onclick="go('review')">Erst Fehler-Deck üben (${S.mistakes.length})</button>`:""}
+ <br><button class="back" onclick="go('home')">← Übersicht</button></div>`;
+}
+function finishBlitz(){
+ if(Q.over)return;Q.over=true;
+ if(BLT){clearInterval(BLT);BLT=null}
+ if(Q.right>S.bestBlitz){S.bestBlitz=Q.right;save()}
+ if(Q.right>=10)markMission("blitz");
+ if(Q.right>=15)award("blitz15","15+ in einer Blitz-Runde");
+ sndWin();updateTop();
+ app.innerHTML=`<div class="result"><div class="score disp">⚡${Q.right}</div><h2 class="disp">Blitz vorbei!</h2>
+ <p>${Q.right} richtige in 60 Sekunden · +${Q.earned} XP · Rekord: ${S.bestBlitz}</p>
+ <button class="cta" onclick="startBlitz()">Nochmal ⚡</button>
+ <button class="btn-ghost" style="width:100%" onclick="go('home')">Zum Netzplan</button></div>`;
+}
+function finishQuiz(){
+ const total=Q.items.length,right=Q.right;
+ if(Q.mode==="practice"){
+  updateTop();
+  const enc=right===total?"Perfekte Runde! 🔥":right>=7?"Stark — genau so wird's Reflex.":"Gut, dass die hier auftauchen — jede Wiederholung zählt.";
+  app.innerHTML=`<div class="result"><div class="score disp">${right}/${total}</div>
+  <h2 class="disp">Übungsrunde fertig</h2>
+  <p>+${Q.earned} XP · ${enc}</p>
+  <p style="color:var(--muted);font-size:13.5px">Üben prägt ein — befördern kann nur der Tagescheck am nächsten Tag. So merkt sich dein Kopf's wirklich.</p>
+  <button class="cta" onclick="startPractice()">🔄 Nochmal 10 →</button>
+  <button class="btn-ghost" style="width:100%" onclick="go('home')">Fertig für jetzt</button></div>`;
+  return;
+ }
+ if(Q.mode==="check"){
+  let lines="",ups=0;
+  Object.entries(Q.perT).forEach(([li,p])=>{
+   const m=S.mastery[li];if(!m)return;
+   const n=p.c+p.w,pass=p.c>=Math.ceil(n*2/3);
+   if(pass){m.box=Math.min(3,m.box+1);ups++}else m.box=Math.max(0,m.box-1);
+   m.due=addDays(BOX_DAYS[m.box]);m.c+=p.c;m.w+=p.w;
+   lines+=`<div class="chk-line ${pass?"up":"down"}">${pass?"⬆️":"🔁"} <b>${LESSONS[li].t}</b> — ${p.c}/${n} · ${pass?(m.box>=3?"⭐ gemeistert!":"jetzt "+BOX_NAMES[m.box]):"bleibt in Übung, kommt morgen wieder"}</div>`;
+  });
+  save();addXP(30);markMission("station");
+  let streakNote=touchStreak()?`<div class="streak-note">🔥 ${S.streak}-Tage-Serie</div>`:"";
+  updateTop();
+  app.innerHTML=`<div class="result"><div class="score disp">${right}/${total}</div>
+  <h2 class="disp">${Q.rescue?"Rettungsrunde":"Tagescheck"} fertig</h2>
+  <p>+${Q.earned+30} XP · Barometer: <b>${readiness()}%</b> / 60%</p>
+  <div class="chk-list">${lines}</div>${streakNote}
+  <button class="cta" onclick="startToday()">Weiter →</button>
+  <button class="btn-ghost" style="width:100%" onclick="go('home')">Zur Übersicht</button></div>`;
+  return;
+ }
+ if(Q.mode==="boss"){
+  if(right>=8){
+   S.bosses[Q.week]=true;save();addXP(150);markMission("station");markNewDone();award("b"+Q.week,`Linie U${Q.week} gemeistert`);
+   const first=touchStreak();sndWin();confetti();updateTop();
+   app.innerHTML=`<div class="result"><div class="score disp">🏅</div><h2 class="disp">Linie U${Q.week} gemeistert!</h2>
+   <p>${right}/10 · +${Q.earned+150} XP${Q.week<8?` · Linie U${Q.week+1} ist jetzt offen`:" · Das ganze Netz gehört dir"}</p>
+   ${first?`<div class="streak-note">🔥 ${S.streak}-Tage-Serie</div>`:""}
+   <button class="cta" onclick="startToday()">Weiter →</button></div>`;
+  }else bossFail();
+  return;
+ }
+ let bonus="",streakNote="";
+ if(Q.mode==="lesson"){
+  markMission("station");
+  if(!S.done[Q.lesson]){
+   S.done[Q.lesson]=true;save();addXP(50);bonus="+50 Stations-Bonus";
+   masteryInit(Q.lesson);markNewDone();
+   if(touchStreak())streakNote=`<div class="streak-note">🔥 ${S.streak}-Tage-Serie</div>`;
+  }
+  if(right===total){addXP(25);award("perfect","Fehlerfreie Lektion");confetti();bonus+=(bonus?" · ":"")+"+25 fehlerfrei ✨"}
+ }
+ updateTop();
+ const pct=Math.round(right/total*100);
+ const msg=pct===100?"Perfekt. Weiter so!":pct>=60?"Solide — deine Fehler warten im Fehler-Deck.":"Harte Runde. Lies die Regel nochmal, dann ab ins Fehler-Deck.";
+ app.innerHTML=`<div class="result"><div class="score disp">${right}/${total}</div>
+ <h2 class="disp">${Q.mode==="review"?"Deck geprüft":"Station erreicht"}</h2>
+ <p>+${Q.earned} XP${bonus?" · "+bonus:""}</p><p>${msg}</p>${streakNote}
+ <button class="cta" onclick="startToday()">Weiter →</button>
+ <button class="btn-ghost" style="width:100%" onclick="go('home')">Zur Übersicht</button>
+ </div>`;
+}
+render();
+initSync();
+</script>
+<script>
+/* ============ REVISION BANK (street encounters + blitz) ============ */
+const REVISION=[
+{l:0,q:"___ Katze schläft auf dem Sofa.",o:["Die","Den","Der"],a:0,why:"Subjekt → Nominativ: <b>die</b> Katze."},
+{l:0,q:"Siehst du ___ Turm da drüben?",o:["den","der","dem"],a:0,why:"Gesehen wird er → Akkusativ: der → <b>den</b>."},
+{l:1,q:"Ich brauche ___ Termin.",o:["einen","ein","einem"],a:0,why:"der Termin, Akkusativ → <b>einen</b>."},
+{l:1,q:"Es gibt hier ___ guten Döner.",o:["einen","ein","einem"],a:0,why:"es gibt + Akkusativ: <b>einen</b> Döner."},
+{l:2,q:"Das Fahrrad gehört ___ Nachbarin.",o:["der","die","dem"],a:0,why:"gehören + Dativ, feminin → <b>der</b>."},
+{l:2,q:"Ich danke ___ Team.",o:["dem","das","den"],a:0,why:"danken + Dativ: das Team → <b>dem</b>."},
+{l:3,q:"Glaubst du ___? (me)",o:["mir","mich","ich"],a:0,why:"glauben + Dativ → <b>mir</b>."},
+{l:3,q:"Wir besuchen ___ morgen. (him)",o:["ihn","ihm","er"],a:0,why:"besuchen + Akkusativ → <b>ihn</b>."},
+{l:4,q:"Der Chef gibt ___ Praktikantin eine Chance.",o:["der","die","dem"],a:0,why:"Empfängerin → Dativ feminin: <b>der</b>."},
+{l:4,q:"Wem gehört das? — ___ Kollegen.",o:["Dem","Den","Der"],a:0,why:"Wem? → Dativ: <b>dem</b> Kollegen."},
+{l:5,q:"Dieses Geschenk ist für ___. (you)",o:["dich","dir","du"],a:0,why:"für + Akkusativ → <b>dich</b>."},
+{l:5,q:"Ich bin gegen ___ Idee.",o:["die","der","dem"],a:0,why:"gegen + Akkusativ, feminin bleibt <b>die</b>."},
+{l:6,q:"Er kommt gerade von ___ Arbeit.",o:["der","die","dem"],a:0,why:"von + Dativ: die Arbeit → <b>der</b>."},
+{l:6,q:"Fahren wir zusammen zu ___ Party?",o:["der","die","dem"],a:0,why:"zu + Dativ, feminin → zu<b>r</b> / zu der Party."},
+{l:7,q:"Stell die Flasche in ___ Kühlschrank!",o:["den","dem","der"],a:0,why:"Wohin? → Akkusativ: in <b>den</b> Kühlschrank."},
+{l:7,q:"Die Flasche steht in ___ Kühlschrank.",o:["dem","den","der"],a:0,why:"Wo? → Dativ: in <b>dem</b> (im) Kühlschrank."},
+{l:8,q:"Sie träumt ___ einem Haus am Meer.",o:["von","über","an"],a:0,why:"träumen <b>von</b> + Dativ — festes Paar."},
+{l:8,q:"Er ärgert sich ___ den Stau.",o:["über","auf","vor"],a:0,why:"sich ärgern <b>über</b> + Akkusativ."},
+{l:9,q:"Das Bild hängt ___ der Wand.",o:["an","auf","in"],a:0,why:"Wo? Senkrechte Fläche → <b>an</b> + Dativ."},
+{l:9,q:"Ich warte ___ deine Antwort.",o:["auf","für","um"],a:0,why:"warten <b>auf</b> + Akkusativ."},
+{l:10,q:"Heute ___ ich früher nach Hause.",o:["gehe","ich gehe","gehen"],a:0,why:"Zeit auf Platz 1 → Verb bleibt Platz 2: <b>gehe</b> ich."},
+{l:10,q:"___ ihr am Sonntag Zeit?",o:["Habt","Ihr habt","Haben"],a:0,why:"Ja/Nein-Frage → Verb zuerst: <b>Habt</b> ihr?"},
+{l:11,q:"Ich kann dich heute leider nicht ___.",o:["abholen","hole ab","abhole"],a:0,why:"Modal auf 2 → ganzer Infinitiv ans Ende: <b>abholen</b>."},
+{l:11,q:"Wir haben den ganzen Tag nichts ___.",o:["gegessen","essen","gegesst"],a:0,why:"Klammer: haben … <b>gegessen</b> am Ende."},
+{l:12,q:"Ich glaube, dass er recht ___.",o:["hat","hat recht","haben"],a:0,why:"dass-Satz: Verb ans Ende → recht <b>hat</b>."},
+{l:12,q:"Sie kommt nicht, weil sie arbeiten ___.",o:["muss","musst","müssen"],a:0,why:"Zwei Verben im weil-Satz: konjugiertes ganz ans Ende → <b>muss</b>."},
+{l:13,q:"Which is correct?",o:["Er fährt jeden Morgen mit dem Bus zur Arbeit.","Er fährt zur Arbeit jeden Morgen mit dem Bus.","Er fährt mit dem Bus jeden Morgen zur Arbeit."],a:0,why:"TeKaMoLo: Zeit → Art → Ort."},
+{l:13,q:"Wir treffen uns ___.",o:["morgen im Park","im Park morgen","morgen Park im"],a:0,why:"Zeit vor Ort: <b>morgen im Park</b>."},
+{l:14,q:"Er ist müde, ___ er schläft trotzdem nicht.",o:["aber","weil","deshalb"],a:0,why:"Normale Wortstellung danach → <b>aber</b> (Position 0)."},
+{l:14,q:"Sie lernt viel, ___ besteht sie die Prüfung.",o:["deshalb","weil","denn"],a:0,why:"Verb direkt danach → <b>deshalb</b> (Platz 1)."},
+{l:15,q:"Wir haben das Zimmer ___.",o:["aufgeräumt","aufräumten","geaufräumt"],a:0,why:"Trennbar: auf<b>ge</b>räumt."},
+{l:15,q:"Sie hat ihre Oma ___.",o:["besucht","gebesucht","besuchen"],a:0,why:"be- ist untrennbar → kein ge-: <b>besucht</b>."},
+{l:16,q:"Er ___ heute früh aufgewacht.",o:["ist","hat","war"],a:0,why:"Zustandswechsel → sein: <b>ist</b> aufgewacht."},
+{l:16,q:"Wir ___ den ganzen Abend getanzt.",o:["haben","sind","waren"],a:0,why:"Tanzen: keine Ortsveränderung A→B → <b>haben</b>."},
+{l:17,q:"Ich habe dir eine Nachricht ___.",o:["geschrieben","geschreibt","schreiben"],a:0,why:"schreiben → <b>geschrieben</b>."},
+{l:17,q:"Er hat mir bei dem Umzug ___.",o:["geholfen","gehelft","helfen"],a:0,why:"helfen → <b>geholfen</b> (+ mir, Dativ!)."},
+{l:18,q:"Früher ___ hier eine Bäckerei.",o:["war","ist","wäre"],a:0,why:"sein in der Vergangenheit → <b>war</b>."},
+{l:18,q:"Wir ___ gestern Besuch.",o:["hatten","haben gehabt","hätten"],a:0,why:"haben → Präteritum <b>hatten</b>."},
+{l:19,q:"Zuerst ___ ich geduscht, dann habe ich gefrühstückt.",o:["habe","bin","hatte"],a:0,why:"duschen → <b>habe</b> geduscht."},
+{l:19,q:"Der Abend hat uns sehr gut ___.",o:["gefallen","gefällt","gefallt"],a:0,why:"gefallen → hat <b>gefallen</b>."},
+{l:20,q:"___ du mir das Salz geben?",o:["Kannst","Kann","Könnt"],a:0,why:"du-Form: <b>kannst</b>."},
+{l:20,q:"Man ___ hier nicht parken.",o:["darf","dürft","dürfen"],a:0,why:"man = 3. Person Singular: <b>darf</b>."},
+{l:21,q:"Ich ___ als Kind kein Gemüse essen.",o:["wollte","will","wollet"],a:0,why:"Vergangenheit → <b>wollte</b>."},
+{l:21,q:"Er ___ gestern zum Chef kommen.",o:["musste","muss","müsste"],a:0,why:"Reale Vergangenheit → <b>musste</b>."},
+{l:22,q:"Der Zug fährt um 8 Uhr ___.",o:["ab","aus","auf"],a:0,why:"abfahren: Präfix <b>ab</b> ans Ende."},
+{l:22,q:"Machst du bitte das Licht ___?",o:["an","auf","zu"],a:0,why:"anmachen → macht … <b>an</b>."},
+{l:23,q:"Ich habe heute leider ___ Zeit.",o:["keine","nicht","kein"],a:0,why:"die Zeit, ohne Artikel → <b>keine</b>."},
+{l:23,q:"Das war ___ meine Idee!",o:["nicht","keine","kein"],a:0,why:"Verneinung von etwas Bestimmtem → <b>nicht</b>."},
+{l:24,q:"(du) ___ mir bitte kurz!",o:["Hilf","Hilfst","Helfe"],a:0,why:"e→i bleibt im Imperativ: <b>Hilf</b>!"},
+{l:24,q:"(Sie) ___ bitte Platz!",o:["Nehmen Sie","Nimm Sie","Nehmt Sie"],a:0,why:"Sie-Imperativ: <b>Nehmen Sie</b> Platz."},
+{l:25,q:"Wo ist der schwarz___ Regenschirm?",o:["schwarze","schwarzen","schwarzer"],a:0,why:"Nominativ nach der → <b>-e</b>."},
+{l:25,q:"Ich nehme den grün___ Salat.",o:["grünen","grüne","grüner"],a:0,why:"Akkusativ maskulin → <b>-en</b>."},
+{l:26,q:"Das ist eine wirklich gut___ Frage.",o:["gute","guten","gutes"],a:0,why:"eine zeigt feminin → <b>-e</b>."},
+{l:26,q:"Er hat ein neu___ Fahrrad.",o:["neues","neuen","neuer"],a:0,why:"Neutrum, ein ist stumm → <b>-es</b>."},
+{l:27,q:"Heute ist es kälter ___ gestern.",o:["als","wie","dann"],a:0,why:"Unterschied → <b>als</b>."},
+{l:27,q:"viel → ?",o:["mehr","vieler","mehrer"],a:0,why:"Unregelmäßig: viel → <b>mehr</b> → am meisten."},
+{l:28,q:"Das ist der Kollege, ___ mir immer hilft.",o:["der","den","dem"],a:0,why:"Er hilft (Subjekt) → <b>der</b>."},
+{l:28,q:"Die Pizza, ___ wir bestellt haben, kommt gleich.",o:["die","der","das"],a:0,why:"Feminin + Akkusativ → <b>die</b>."},
+{l:29,q:"Sie trägt einen rot___ Mantel.",o:["roten","rote","roter"],a:0,why:"einen zeigt Akk maskulin → <b>-en</b>."},
+{l:29,q:"Das ist das schönst___ Café der Stadt.",o:["schönste","schönsten","schönstes"],a:0,why:"Superlativ vor Nomen nach das → <b>-e</b>."},
+{l:30,q:"___ du mir kurz das Handy leihen?",o:["Könntest","Konntest","Kannst du mal"],a:0,why:"Höflich → Konjunktiv II: <b>Könntest</b>."},
+{l:30,q:"Das ___ wirklich schön!",o:["wäre","war","ist gewesen"],a:0,why:"Wunsch/hypothetisch → <b>wäre</b>."},
+{l:31,q:"Wenn es schneit, ___ die Kinder draußen.",o:["spielen","sie spielen","gespielt"],a:0,why:"wenn-Satz = Platz 1 → danach Verb zuerst: <b>spielen</b> die Kinder."},
+{l:31,q:"Wenn ich Bürgermeister ___, würde ich mehr Bäume pflanzen.",o:["wäre","bin","war"],a:0,why:"Irreal → Konjunktiv: <b>wäre</b>."},
+{l:32,q:"Die Wohnung ___ nächste Woche renoviert.",o:["wird","wurde","ist"],a:0,why:"Zukunft/Präsens Passiv → <b>wird</b> renoviert."},
+{l:32,q:"Das Paket ___ gestern geliefert.",o:["wurde","wird","war"],a:0,why:"Vergangenheit Passiv → <b>wurde</b>."},
+{l:33,q:"Ich hoffe, dich bald wieder ___ sehen.",o:["zu","für","um"],a:0,why:"hoffen + <b>zu</b> + Infinitiv."},
+{l:33,q:"Hör auf, so laut ___!",o:["zu reden","reden zu","zu redest"],a:0,why:"aufhören + <b>zu reden</b>."},
+{l:34,q:"Das ist das Auto ___ Chefin.",o:["der","des","dem"],a:0,why:"Genitiv feminin → <b>der</b> Chefin."},
+{l:34,q:"Wegen ___ Staus komme ich später.",o:["des","dem","den"],a:0,why:"wegen + Genitiv → <b>des</b> Staus."},
+{l:35,q:"Ich erinnere ___ gern an den Urlaub.",o:["mich","mir","sich"],a:0,why:"sich erinnern: Akkusativ-Reflexiv → <b>mich</b>."},
+{l:35,q:"Putz ___ die Zähne!",o:["dir","dich","dein"],a:0,why:"„die Zähne“ ist schon Akkusativ → Reflexiv wird Dativ: <b>dir</b>."},
+{l:36,q:"Weißt du, ___ der Laden heute offen hat?",o:["ob","wenn","dass"],a:0,why:"Ja/Nein-Frage verpackt → <b>ob</b>."},
+{l:36,q:"Ich frage mich, wann der Sommer endlich ___.",o:["kommt","kommt er","kommen"],a:0,why:"Indirekte Frage: Verb ans Ende → <b>kommt</b>."},
+{l:37,q:"___ ich 20 war, hatte ich lange Haare.",o:["Als","Wenn","Wann"],a:0,why:"Einmalige Vergangenheit → <b>Als</b>."},
+{l:37,q:"Immer ___ es regnet, vergesse ich den Schirm.",o:["wenn","als","wann"],a:0,why:"Wiederholt → <b>wenn</b>."},
+{l:38,q:"Brief an die Vermieterin (formell) — die Anrede?",o:["Sehr geehrte Frau Weber,","Hallo Weber!","Liebe Weber,"],a:0,why:"Formell mit Namen: <b>Sehr geehrte Frau …,</b>"},
+{l:38,q:"„Vielen Dank im ___.“",o:["Voraus","Vorher","Vorne"],a:0,why:"Feste Formel: Vielen Dank im <b>Voraus</b>."},
+{l:39,q:"Der Termin, ___ ich bekommen habe, ist erst im Mai.",o:["den","der","dem"],a:0,why:"Maskulin + Akkusativ → <b>den</b>."},
+{l:39,q:"Können Sie mir sagen, wo ich das Formular ___?",o:["bekomme","bekomme ich","bekommen"],a:0,why:"Indirekte Frage: Verb ans Ende, konjugiert → <b>bekomme</b>."}
+];
+
+/* ============ STADT-MODUS: Der Weg zum Pass ============ */
+BADGE_DEFS.push({id:"einbuergerung",icon:"🛂",label:"Einbürgerungstest bestanden"});
+let ST=null;
+const TOWN={W:1720,H:1360};
+const STREETS=[
+ {x:0,y:600,w:1720,h:100},
+ {x:560,y:0,w:100,h:1360},
+ {x:1180,y:0,w:100,h:700},
+ {x:0,y:1060,w:1720,h:90}
+];
+const BUILDINGS=[
+ {wk:1,x:140,y:340,bw:280,bh:180,name:"Café Kasus",col:"#2D9A47",npc:"Lena ☕",
+  story:["Lena: Hilfe! Ein Gast schwört, DEN Kellner hat der Hund gebissen. Wer tut hier eigentlich wem was? Klär das für mich!",
+  "Lena: Die Bestellungen sind ein Chaos. Wer einen Kaffee will, braucht den richtigen Artikel — zeig's dem neuen Azubi!",
+  "Lena: Der Stammtisch streitet, WEM das Trinkgeld gehört. Dativ-Alarm im Café!",
+  "Lena: Mir? Mich? Dir? Dich? Der Azubi wirft alle Pronomen durcheinander. Rette uns!",
+  "Lena: Feierabend-Runde! Das ganze Café testet dich einmal quer durch alle Fälle."],
+  boss:"Lena: Der Restaurant-Kritiker ist da und prüft ALLES. Besteh die Kasus-Prüfung — dein erster Stempel wartet! 🛂"},
+ {wk:2,x:720,y:320,bw:300,bh:200,name:"Markt",col:"#C4161C",npc:"Ali 🍅",
+  story:["Ali: Ich brauche Schilder für den Stand: durch, für, gegen, ohne, um … und danach IMMER Akkusativ. Hilf mir!",
+  "Ali: Die Lieferung kommt aus der Türkei, mit dem LKW, nach der Mittagspause — alles Dativ! Sortier das mit mir.",
+  "Ali: Wohin mit den Kisten? IN den Stand? AUF dem Stand? Diese Wechselpräpositionen machen mich fertig!",
+  "Ali: Ein Kunde wartet AUF Tomaten und freut sich ÜBER den Preis … oder AUF? Diese Verb-Paare, hilf mal!",
+  "Ali: Marktschluss-Quiz! Einmal alle Präpositionen durch, dann gibt's Rabatt."],
+  boss:"Ali: Der Marktmeister kontrolliert heute die Stände. Besteh die Präpositionen-Prüfung für den Stempel! 🛂"},
+ {wk:3,x:1330,y:280,bw:300,bh:240,name:"Hauptbahnhof",col:"#F08E1D",npc:"Petra 🚉",
+  story:["Petra: Die Ansagen sind durcheinander! Das Verb gehört auf Gleis 2 — äh, Position 2. Immer!",
+  "Petra: Doppelte Verben bilden eine Klammer wie ein Zug: Lok vorne, Schlusswagen hinten. Übe mit mir!",
+  "Petra: Ein Fahrgast sagt „weil ich bin spät dran“ — autsch! Nach weil fährt das Verb ganz ans Ende.",
+  "Petra: Wann, wie, wohin? TeKaMoLo — so packt man einen deutschen Satz. Wie einen Koffer!",
+  "Petra: denn, deshalb, trotzdem — jedes Wörtchen stellt den Satz anders. Letzte Übung vor der Abfahrt!"],
+  boss:"Petra: Die Bahn-Inspektion ist da! Zeig, dass jeder Satz fahrplanmäßig steht — Stempel Nummer drei! 🛂"},
+ {wk:4,x:150,y:790,bw:280,bh:180,name:"Kino Retro",col:"#0F8A8A",npc:"Jonas 🎬",
+  story:["Jonas: Wir zeigen nur alte Filme — erzähl mir, was du gestern GEMACHT hast. Perfekt, bitte!",
+  "Jonas: Der Held IST gegangen, aber er HAT geschlafen? sein oder haben — das ist hier die Frage.",
+  "Jonas: gegessen, getrunken, gesehen … die starken Verben sind die Stars. Kennst du ihre Namen?",
+  "Jonas: Früher WAR alles besser, sagt jeder hier. war, hatte, konnte — die klassische Vergangenheit.",
+  "Jonas: Erzähl mir deinen gestrigen Tag wie einen Film — Szene für Szene, alles in der Vergangenheit!"],
+  boss:"Jonas: Premiere! Das Publikum testet deine Vergangenheit. Besteh die Prüfung — Stempel vier! 🛂"},
+ {wk:5,x:720,y:790,bw:280,bh:180,name:"Praxis Dr. Modal",col:"#7A4FBF",npc:"Dr. Modal 🩺",
+  story:["Dr. Modal: Diagnose: Sie MÜSSEN üben, Sie KÖNNEN es schaffen, Sie DÜRFEN nicht aufgeben. Sechs Modalverben, bitte!",
+  "Dr. Modal: Der Patient KONNTE gestern nicht kommen und MUSSTE absagen. Modalverben in der Vergangenheit!",
+  "Dr. Modal: Ich stehe auf, rufe an, kaufe ein … trennbare Verben! Der Präfix fliegt immer ans Ende.",
+  "Dr. Modal: kein Fieber oder nicht Fieber? Die richtige Verneinung ist die halbe Gesundheit.",
+  "Dr. Modal: Rezept: Nimm! Trink! Seien Sie vorsichtig! — der Imperativ, dreimal täglich."],
+  boss:"Dr. Modal: Die Gesundheitsprüfung! Zeig, dass du alles verschreiben kannst — Stempel fünf! 🛂"},
+ {wk:6,x:1330,y:760,bw:300,bh:200,name:"Schule",col:"#0069B4",npc:"Frau Schiller 📚",
+  story:["Frau Schiller: Der kleinE Hund, den kleinEN Hund … nach der/die/das sind Adjektive ganz entspannt.",
+  "Frau Schiller: Aber nach EIN muss das Adjektiv arbeiten: ein kleinER Hund, ein kleinES Haus. Logik, keine Magie!",
+  "Frau Schiller: Größer ALS, genauso groß WIE — und gut, besser, am besten. Vergleichen wie ein Profi.",
+  "Frau Schiller: Der Satz, DER alles verbindet: Relativsätze! Deine Artikel kannst du recyceln.",
+  "Frau Schiller: Abschlusstest der Klasse: Adjektive und Relativsätze, einmal quer durch."],
+  boss:"Frau Schiller: Die Schulinspektion hört zu! Besteh die Prüfung — Stempel sechs! 🛂"},
+ {wk:7,x:620,y:1170,bw:380,bh:170,name:"Rathaus",col:"#98A00E",npc:"Herr Werner 🗄️",
+  story:["Herr Werner: KÖNNTEN Sie das Formular ausfüllen? Ich HÄTTE da eine Bitte … Höflichkeit ist hier Amtssprache!",
+  "Herr Werner: WENN Sie alle Unterlagen hätten, WÜRDE das schneller gehen. wenn-Sätze, real und geträumt.",
+  "Herr Werner: „Ihr Antrag WIRD BEARBEITET.“ Das Passiv — die Muttersprache jeder Behörde!",
+  "Herr Werner: Vergessen Sie nicht, das Formular ZU unterschreiben. Infinitiv mit zu!",
+  "Herr Werner: wegen des Wetters, trotz des Regens — der Genitiv wohnt hier im Rathaus."],
+  boss:"Herr Werner: Die Amtsprüfung! B1-Power-Grammatik unter Beweis stellen — Stempel sieben! 🛂"},
+ {wk:8,x:1250,y:1170,bw:280,bh:170,name:"Postamt",col:"#E0529A",npc:"Maria 📮",
+  story:["Maria: Ich freue MICH auf Feierabend und wasche MIR danach die Hände. mich oder mir? Hilf mir sortieren!",
+  "Maria: Können Sie mir sagen, WO das Paket ist? Indirekte Fragen — höflich und mit Verb am Ende.",
+  "Maria: ALS ich anfing, WENN ich müde bin, WANN kommst du? Drei kleine Wörter, drei Jobs.",
+  "Maria: Sehr geehrte Damen und Herren … der perfekte Brief ist eine Schablone. Lern sie auswendig!",
+  "Maria: Der große Schluss-Mix! Alles aus 8 Wochen in einer Runde."],
+  boss:"Maria: Die letzte Prüfung vor dem großen Ziel. Besteh sie — Stempel acht! 🛂"}
+];
+const TREES=[[80,140],[300,120],[470,170],[1080,180],[1130,420],[480,760],[660,760],[1090,780],[160,1140],[380,990],[1600,120],[1650,620],[90,980],[1670,980]];
+const WANDERERS=[
+ {name:"Opa Klaus 👴",x:300,y:640,min:150,max:520,speed:.6},
+ {name:"Studentin Mia 👩‍🎓",x:800,y:650,min:700,max:1150,speed:.9},
+ {name:"Nachbar Timo 👋",x:1300,y:1100,min:1100,max:1650,speed:.7}
+];
+function stamps(){return Object.keys(S.bosses).length}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);const r=Math.max(0,Math.min(255,(n>>16)*f)),g=Math.max(0,Math.min(255,((n>>8)&255)*f)),b=Math.max(0,Math.min(255,(n&255)*f));return `rgb(${r|0},${g|0},${b|0})`}
+function bState(b){if(!weekUnlocked(b.wk))return"locked";if(S.bosses[b.wk])return"done";return"open"}
+function bLessonIdx(b){for(let i=weekStart(b.wk);i<LESSONS.length;i++){if(LESSONS[i].w===b.wk&&!S.done[i])return i}return -1}
+
+function startStadt(){
+ app.innerHTML=`<div class="stadt-top"><button class="back" onclick="go('home')">← Menü</button>
+  <span class="stadt-hud disp"><span id="hudStamp">🛂 ${stamps()}/8</span> · <span id="hudXp">⭐ ${S.xp}</span></span></div>
+ <div class="cv-wrap"><canvas id="cv"></canvas>
+  <button class="talk-btn" id="talkBtn" onclick="stadtTalk()" style="display:none">💬 Sprechen</button>
+  <div class="dpad" id="dpad">
+   <button data-k="up">▲</button><button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button>
+  </div>
+  <div id="ov"></div></div>
+ <p class="stadt-hint">Laufen: WASD/Pfeile oder <b>aufs Bild tippen</b> · Rennen: Shift ⚡ · Sprechen: Leertaste, E oder 💬 · Sammle 8 Stempel für den Einbürgerungstest.</p>`;
+ const cv=document.getElementById("cv");
+ const dpr=window.devicePixelRatio||1;
+ const vw=Math.min(644,(app.clientWidth||644)),vh=Math.round(Math.min(520,(window.innerHeight||700)*.58));
+ cv.width=vw*dpr;cv.height=vh*dpr;
+ cv.style.height=vh+"px";
+ const ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
+ ST={ctx,vw,vh,running:true,paused:false,raf:0,keys:{},near:null,nearKey:"",step:0,talked:{},
+  p:{x:S.px||860,y:S.py||700},target:null,moving:false,lastT:0,cam:{x:0,y:0},
+  wanderers:WANDERERS.map(w=>({...w,dir:1}))};
+ ST.cam.x=Math.max(0,Math.min(TOWN.W-vw,ST.p.x-vw/2));
+ ST.cam.y=Math.max(0,Math.min(TOWN.H-vh,ST.p.y-vh/2));
+ cv.addEventListener("pointerdown",e=>{
+  if(!ST||ST.paused)return;
+  const r=cv.getBoundingClientRect();
+  ST.target={x:ST.cam.x+(e.clientX-r.left)*(ST.vw/r.width),y:ST.cam.y+(e.clientY-r.top)*(ST.vh/r.height)};
+ });
+ ST.kd=e=>{const k=keyMap(e.key);if(!k)return;if(ST.paused)return;e.preventDefault();if(k==="act")stadtTalk();else{ST.keys[k]=true;if(k!=="shift")ST.target=null}};
+ ST.ku=e=>{const k=keyMap(e.key);if(k&&k!=="act")ST.keys[k]=false};
+ window.addEventListener("keydown",ST.kd);window.addEventListener("keyup",ST.ku);
+ const dp=document.getElementById("dpad");
+ if(dp)dp.querySelectorAll("button").forEach(b=>{
+  const k=b.dataset.k;
+  b.addEventListener("pointerdown",e=>{e.preventDefault();ST.keys[k]=true});
+  b.addEventListener("pointerup",()=>ST.keys[k]=false);
+  b.addEventListener("pointerleave",()=>ST.keys[k]=false);
+ });
+ stadtFrame();
+ if(!S.storySeen.intro){S.storySeen.intro=1;save();cutscene(STORY_INTRO)}
+ else if(stamps()>=8&&!S.badges.einbuergerung&&STORY_BEATS[8]&&!S.storySeen.beat8){S.storySeen.beat8=1;save();cutscene(STORY_BEATS[8])}
+}
+function keyMap(k){return{ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",w:"up",s:"down",a:"left",d:"right",W:"up",S:"down",A:"left",D:"right"," ":"act",e:"act",E:"act",Shift:"shift"}[k]}
+function stopStadt(){if(!ST)return;ST.running=false;if(ST.raf)cancelAnimationFrame(ST.raf);
+ window.removeEventListener("keydown",ST.kd);window.removeEventListener("keyup",ST.ku);
+ S.px=ST.p.x;S.py=ST.p.y;save();ST=null}
+function solid(x,y){
+ if(x<20||y<20||x>TOWN.W-20||y>TOWN.H-20)return true;
+ for(const b of BUILDINGS){if(x>b.x-6&&x<b.x+b.bw+6&&y>b.y-6&&y<b.y+b.bh+6)return true}
+ for(const t of TREES){if(Math.hypot(x-t[0],y-t[1])<24)return true}
+ return false;
+}
+function stadtUpdate(dt){
+ const p=ST.p,sp=ST.keys.shift?460:300;
+ let ax=0,ay=0;
+ if(ST.keys.up)ay-=1;if(ST.keys.down)ay+=1;if(ST.keys.left)ax-=1;if(ST.keys.right)ax+=1;
+ if(!ax&&!ay&&ST.target){
+  const tx=ST.target.x-p.x,ty=ST.target.y-p.y,d=Math.hypot(tx,ty);
+  if(d<10)ST.target=null;else{ax=tx/d;ay=ty/d}
+ }
+ if(ax||ay){
+  const n=Math.hypot(ax,ay);ax/=n;ay/=n;
+  ST.step+=dt*11;
+  const dx=ax*sp*dt,dy=ay*sp*dt;
+  if(!solid(p.x+dx,p.y))p.x+=dx;else if(ST.target&&!ay)ST.target=null;
+  if(!solid(p.x,p.y+dy))p.y+=dy;else if(ST.target&&!ax)ST.target=null;
+  if(ST.target&&solid(p.x+dx,p.y)&&solid(p.x,p.y+dy))ST.target=null;
+  ST.moving=true;
+ }else ST.moving=false;
+ ST.wanderers.forEach(w=>{w.x+=w.speed*60*dt*w.dir;if(w.x<w.min||w.x>w.max)w.dir*=-1});
+ const cx=Math.max(0,Math.min(TOWN.W-ST.vw,p.x-ST.vw/2));
+ const cy=Math.max(0,Math.min(TOWN.H-ST.vh,p.y-ST.vh/2));
+ const k=Math.min(1,dt*9);
+ ST.cam.x+=(cx-ST.cam.x)*k;ST.cam.y+=(cy-ST.cam.y)*k;
+ let near=null,nd=70;
+ BUILDINGS.forEach(b=>{const nx=b.x+b.bw/2,ny=b.y+b.bh+26;const d=Math.hypot(p.x-nx,p.y-ny);if(d<nd){nd=d;near={type:"quest",b}}});
+ {const nx=920,ny=1136;const d=Math.hypot(p.x-nx,p.y-ny);if(d<nd){nd=d;near={type:"amt"}}}
+ ST.wanderers.forEach(w=>{const d=Math.hypot(p.x-w.x,p.y-w.y);if(d<nd){nd=d;near={type:"rev",w}}});
+ ST.near=near;
+ const key=near?near.type+(near.b?near.b.wk:near.w?near.w.name:""):"";
+ if(key!==ST.nearKey){
+  ST.nearKey=key;
+  const tb=document.getElementById("talkBtn");
+  if(tb){tb.style.display=near?"block":"none";
+   if(near)tb.textContent=near.type==="quest"?`💬 ${near.b.npc}`:near.type==="amt"?"🛂 Bürgeramt":`💬 ${near.w.name}`}
+ }
+}
+function drawFigure(c,x,y,body,walk){
+ c.fillStyle="rgba(0,0,0,.18)";c.beginPath();c.arc(x,y+14,9,0,7);c.fill();
+ const o=walk?Math.sin(ST.step)*2:0;
+ c.fillStyle="#3b3b3b";c.fillRect(x-6,y+4+o,5,10);c.fillRect(x+1,y+4-o,5,10);
+ c.fillStyle=body;c.fillRect(x-8,y-10,16,17);
+ c.fillStyle="#F1C27D";c.beginPath();c.arc(x,y-17,8,0,7);c.fill();
+}
+function stadtDraw(){
+ const c=ST.ctx,p=ST.p;
+ c.clearRect(0,0,ST.vw,ST.vh);
+ c.save();c.translate(-ST.cam.x,-ST.cam.y);
+ c.fillStyle="#7AA45E";c.fillRect(0,0,TOWN.W,TOWN.H);
+ c.fillStyle="#88B06A";
+ for(let gx=0;gx<TOWN.W;gx+=160)for(let gy=0;gy<TOWN.H;gy+=160)c.fillRect(gx+30,gy+40,14,7);
+ STREETS.forEach(s=>{c.fillStyle="#6E7276";c.fillRect(s.x,s.y,s.w,s.h);
+  c.fillStyle="#DADDE0";
+  if(s.w>s.h){for(let x=s.x+20;x<s.x+s.w;x+=70)c.fillRect(x,s.y+s.h/2-2,30,4)}
+  else{for(let y=s.y+20;y<s.y+s.h;y+=70)c.fillRect(s.x+s.w/2-2,y,4,30)}});
+ c.fillStyle="#A9C0D8";c.beginPath();c.arc(1105,935,42,0,7);c.fill();
+ c.fillStyle="#7FA8CC";c.beginPath();c.arc(1105,935,26,0,7);c.fill();
+ BUILDINGS.forEach(b=>{
+  const st=bState(b);
+  c.fillStyle=st==="locked"?"#9AA0A6":b.col;c.fillRect(b.x,b.y,b.bw,b.bh);
+  c.fillStyle=st==="locked"?"#7E848A":shade(b.col,.62);c.fillRect(b.x-8,b.y-18,b.bw+16,26);
+  c.fillStyle="rgba(255,255,255,.85)";
+  for(let wx=b.x+22;wx<b.x+b.bw-40;wx+=52){c.fillRect(wx,b.y+34,26,22)}
+  c.fillStyle=shade(st==="locked"?"#9AA0A6":b.col,.5);c.fillRect(b.x+b.bw/2-16,b.y+b.bh-40,32,40);
+  c.fillStyle="#fff";c.font="bold 15px 'Avenir Next Condensed','Arial Narrow',sans-serif";c.textAlign="center";
+  c.fillText(`U${b.wk} · ${b.name}`,b.x+b.bw/2,b.y-24);
+  const nx=b.x+b.bw/2,ny=b.y+b.bh+26;
+  drawFigure(c,nx,ny,st==="locked"?"#888":shade(b.col,.8),false);
+  c.font="16px sans-serif";
+  c.fillText(st==="done"?"🛂":st==="locked"?"🔒":"❗",nx,ny-34);
+ });
+ c.font="bold 14px sans-serif";c.textAlign="center";c.fillStyle="#fff";
+ drawFigure(c,920,1136,"#5A5F66",false);
+ c.fillText(stamps()>=8?"🎫":"🛂",920,1102);
+ c.fillText("Bürgeramt",920,1090-28);
+ TREES.forEach(t=>{c.fillStyle="#6B4A2B";c.fillRect(t[0]-4,t[1],8,16);
+  c.fillStyle="#3E7C3E";c.beginPath();c.arc(t[0],t[1]-10,17,0,7);c.fill();
+  c.fillStyle="#4C914C";c.beginPath();c.arc(t[0]-7,t[1]-2,10,0,7);c.fill()});
+ ST.wanderers.forEach(w=>{drawFigure(c,w.x,w.y,"#B5651D",true);
+  c.font="12px sans-serif";c.fillStyle="#fff";c.fillText(w.name,w.x,w.y-32)});
+ drawFigure(c,p.x,p.y,"#2340D9",ST.moving);
+ c.restore();
+}
+function stadtFrame(ts){
+ if(!ST||!ST.running)return;
+ if(!ST.lastT)ST.lastT=ts||0;
+ const dt=Math.min(.05,((ts||0)-ST.lastT)/1000)||.016;
+ ST.lastT=ts||0;
+ if(!ST.paused)stadtUpdate(dt);
+ stadtDraw();
+ ST.raf=requestAnimationFrame(stadtFrame);
+}
+function hudRefresh(){const a=document.getElementById("hudStamp"),b=document.getElementById("hudXp");if(a)a.textContent=`🛂 ${stamps()}/8`;if(b)b.textContent=`⭐ ${S.xp}`}
+
+/* ---- talking & overlays ---- */
+function ovOpen(html){if(ST)ST.paused=true;const o=document.getElementById("ov");if(o)o.innerHTML=`<div class="ov-back"><div class="ov-panel">${html}</div></div>`}
+function ovClose(){const o=document.getElementById("ov");if(o)o.innerHTML="";if(ST)ST.paused=false;hudRefresh()}
+function stadtTalk(){
+ if(!ST||!ST.near||ST.paused)return;
+ const n=ST.near;
+ if(n.type==="quest")questTalk(n.b);
+ else if(n.type==="amt")amtTalk();
+ else revTalk(n.w);
+}
+function questTalk(b){
+ const st=bState(b);
+ if(st==="locked"){ovOpen(`<h2 class="disp">${b.npc}</h2><p>„Komm später wieder — du brauchst erst den Stempel von Linie U${b.wk-1}!“ 🔒</p><button class="cta" onclick="ovClose()">Ok</button>`);return}
+ const li=bLessonIdx(b);
+ if(li>=0&&gateBlocked()){
+  ovOpen(`<h2 class="disp">${b.npc}</h2><p class="npc-line">„Halt! Frau Yılmaz' neue Verordnung §7: <b>Erst festigen, dann Neues.</b> Mach zuerst deinen Tagescheck — dann reden wir weiter.“</p>
+  <button class="cta" onclick="ovClose();go('home')">🔁 Zum Tagescheck</button>
+  <button class="back" onclick="ovClose()">Später</button>`);return;
+ }
+ if(li>=0){
+  const l=LESSONS[li];
+  ovOpen(`<div class="eyebrow">U${b.wk} · ${b.name} · Quest ${li-weekStart(b.wk)+1}/5</div>
+  <h2 class="disp">${l.t}</h2><p class="npc-line">${b.story[li-weekStart(b.wk)]}</p>
+  <button class="btn-ghost" style="width:100%" onclick="ovRule(${li})">📖 Regel ansehen</button>
+  <button class="cta" onclick="cqLesson(${li})">▶ Helfen (${l.quiz.length} Fragen)</button>
+  <button class="back" onclick="ovClose()">Später</button>`);
+ }else if(!S.bosses[b.wk]){
+  ovOpen(`<div class="eyebrow">U${b.wk} · ${b.name} · ENDGEGNER</div>
+  <h2 class="disp">⚔️ Die Prüfung</h2><p class="npc-line">${b.boss}</p>
+  <p>10 Zufallsfragen · 3 ❤️ · mindestens 8 richtig</p>
+  <button class="cta" onclick="cqBoss(${b.wk})">Prüfung starten ⚔️</button>
+  <button class="back" onclick="ovClose()">Später</button>`);
+ }else{
+  ovOpen(`<h2 class="disp">${b.npc}</h2><p class="npc-line">„Du hast unseren Stempel schon! 🛂 Willst du trotzdem kurz üben?“</p>
+  <button class="cta" onclick="cqRevWeek(${b.wk})">Kurz üben (3 Fragen)</button>
+  <button class="back" onclick="ovClose()">Nein danke</button>`);
+ }
+}
+function ovRule(li){
+ const l=LESSONS[li];
+ ovOpen(`<div class="eyebrow">Die Regel</div><h2 class="disp">${l.t}</h2>
+ <div class="rulebox">${l.blocks.join("")}</div>
+ <button class="cta" onclick="cqLesson(${li})">▶ Verstanden — los! (${l.quiz.length} Fragen)</button>
+ <button class="back" onclick="ovClose()">Zurück</button>`);
+}
+function amtTalk(){
+ if(S.badges.einbuergerung){ovOpen(`<h2 class="disp">🎉 Bürgeramt</h2><p class="npc-line">„Herzlichen Glückwunsch — Sie sind schon Grammatik-Bürger:in! Der echte B1-Termin wartet.“</p><button class="cta" onclick="ovClose()">Danke!</button>`);return}
+ if(stamps()<8){ovOpen(`<h2 class="disp">🛂 Bürgeramt</h2><p class="npc-line">„Für den Einbürgerungstest brauchen Sie <b>8 Stempel</b>. Sie haben ${stamps()}. Ohne vollständige Unterlagen läuft hier gar nichts!“</p><button class="cta" onclick="ovClose()">Typisch Amt.</button>`);return}
+ ovOpen(`<h2 class="disp">🛂 Der Einbürgerungstest</h2>
+ <p class="npc-line">„Alle 8 Stempel — sehr ordentlich! Dann bitte: 12 Fragen aus der ganzen Stadt, 3 ❤️, mindestens 10 richtig. Viel Erfolg.“</p>
+ <button class="cta" onclick="cqAmt()">Test starten 🎫</button>
+ <button class="back" onclick="ovClose()">Noch nicht</button>`);
+}
+function revTalk(w){
+ if(ST.talked[w.name]){ovOpen(`<h2 class="disp">${w.name}</h2><p class="npc-line">„Schon wieder du! Frag mich morgen was Neues.“</p><button class="cta" onclick="ovClose()">Bis dann!</button>`);return}
+ ST.talked[w.name]=true;
+ let pool=REVISION.filter(r=>S.done[r.l]);
+ if(S.mistakes.length&&Math.random()<.5)pool=S.mistakes;
+ if(!pool.length)pool=REVISION.filter(r=>r.l===0);
+ const q=pool[Math.floor(Math.random()*pool.length)];
+ cqStart("rev",[q],{npc:w.name});
+}
+
+/* ---- city quiz runner ---- */
+let CQ=null;
+function cqLesson(li){CQ=null;cqStart("lesson",LESSONS[li].quiz,{li,wk:LESSONS[li].w})}
+function cqBoss(wk){let pool=[];LESSONS.forEach(l=>{if(l.w===wk)pool.push(...l.quiz)});
+ cqStart("boss",shuffled(pool).map(x=>x[1]).slice(0,10),{wk})}
+function cqRevWeek(wk){let pool=[];LESSONS.forEach((l,i)=>{if(l.w===wk)pool.push(...l.quiz)});REVISION.forEach(r=>{if(LESSONS[r.l].w===wk)pool.push(r)});
+ cqStart("rev",shuffled(pool).map(x=>x[1]).slice(0,3),{})}
+function cqAmt(){let pool=[...REVISION];LESSONS.forEach(l=>pool.push(...l.quiz));
+ cqStart("amt",shuffled(pool).map(x=>x[1]).slice(0,12),{})}
+function cqStart(mode,items,meta){
+ CQ={mode,items:items.map(q=>({...q})),idx:0,right:0,hearts:(mode==="boss"||mode==="amt")?3:0,meta,t0:0,dead:false};
+ cqRender();
+}
+function cqRender(){
+ if(CQ.idx>=CQ.items.length)return cqFinish();
+ const q=CQ.items[CQ.idx];CQ.t0=Date.now();
+ const top=CQ.mode==="boss"||CQ.mode==="amt"
+  ?`<span class="hearts" id="cqh">${"❤️".repeat(CQ.hearts)}${"🖤".repeat(3-CQ.hearts)}</span><span>${CQ.idx+1} / ${CQ.items.length}</span>`
+  :`<span>${CQ.meta.npc||"Quest"}</span><span>${CQ.idx+1} / ${CQ.items.length}</span>`;
+ let h=`<div class="quiz-meta">${top}</div><p class="question">${fmtQ(glossify(esc(q.q)))}</p><div id="opts">`;
+ shuffled(q.o).forEach(([r,text,oi])=>{h+=`<button class="opt" data-i="${oi}" onclick="cqAnswer(this,${oi})">${esc(text)}</button>`});
+ h+=`</div><div id="cqfb"></div>`;
+ ovOpen(h);ST.paused=true;
+ vocabHint();
+}
+function cqAnswer(btn,chosen){
+ const q=CQ.items[CQ.idx],good=chosen===q.a,dt=Date.now()-CQ.t0;
+ S.stats.ans++;if(good)S.stats.good++;
+ document.querySelectorAll("#opts .opt").forEach(b=>{b.disabled=true;const bi=+b.dataset.i;
+  if(bi===q.a)b.classList.add("correct");else if(bi===chosen)b.classList.add("wrong")});
+ let gain=0;
+ if(good){CQ.right++;gain=10+(dt<6000?5:0);addXP(gain);sndGood(CQ.right)}
+ else{sndBad();
+  if(!S.mistakes.some(m=>m.q===q.q)){S.mistakes.push({q:q.q,o:q.o,a:q.a,why:q.why});save()}
+  if(CQ.hearts){CQ.hearts--;const he=document.getElementById("cqh");if(he)he.textContent="❤️".repeat(CQ.hearts)+"🖤".repeat(3-CQ.hearts);
+   if(CQ.hearts<=0)CQ.dead=true}}
+ const fb=document.getElementById("cqfb");
+ fb.innerHTML=`<div class="why ${good?"good":"bad"}"><b class="verdict">${good?`Richtig <span class="xp-pop">+${gain} XP</span>`:"Falsch — merken!"}</b>${q.why}</div>
+ <button class="cta" onclick="${CQ.dead?"cqFail()":"cqNext()"}">${CQ.dead?"Ergebnis →":(CQ.idx+1>=CQ.items.length?"Ergebnis →":"Weiter →")}</button>`;
+ fb.querySelector(".cta").focus();
+ hudRefresh();
+}
+function cqNext(){CQ.idx++;cqRender()}
+function cqFail(){
+ const wk=CQ.meta.wk;
+ ovOpen(`<div class="result"><div class="score disp">💀</div><h2 class="disp">Prüfung nicht bestanden</h2>
+ <p>${CQ.right} richtige. Deine Fehler liegen im Fehler-Deck — kurz üben, dann Revanche!</p>
+ ${CQ.mode==="boss"?`<button class="cta" onclick="cqBoss(${wk})">Revanche ⚔️</button>`:`<button class="cta" onclick="cqAmt()">Nochmal 🎫</button>`}
+ <button class="back" onclick="ovClose()">Zurück in die Stadt</button></div>`);
+}
+function cqFinish(){
+ const total=CQ.items.length,right=CQ.right;
+ if(CQ.mode==="lesson"){
+  const li=CQ.meta.li,wk=CQ.meta.wk;let bonus="";
+  markMission("station");
+  if(!S.done[li]){S.done[li]=true;save();addXP(50);bonus="+50 Quest-Bonus";masteryInit(li);markNewDone();touchStreak()}
+  if(right===total){addXP(25);award("perfect","Fehlerfreie Lektion");confetti();bonus+=(bonus?" · ":"")+"+25 fehlerfrei ✨"}
+  const nextLi=bLessonIdx(BUILDINGS[wk-1]);
+  ovOpen(`<div class="result"><div class="score disp">${right}/${total}</div><h2 class="disp">Quest geschafft!</h2>
+  <p>${bonus||"Gut gemacht!"}</p>
+  <p class="npc-line">${nextLi>=0?"„Super! Ich hätte da gleich noch was …“":"„Das war alles — jetzt wartet nur noch die Prüfung! ⚔️“"}</p>
+  <button class="cta" onclick="ovClose()">Weiter erkunden</button>
+  ${nextLi>=0?`<button class="btn-ghost" style="width:100%" onclick="questTalk(BUILDINGS[${wk-1}])">Nächste Quest ▶</button>`:`<button class="btn-ghost" style="width:100%" onclick="questTalk(BUILDINGS[${wk-1}])">Zur Prüfung ⚔️</button>`}
+  </div>`);
+ }else if(CQ.mode==="boss"){
+  const wk=CQ.meta.wk;
+  if(right>=8){S.bosses[wk]=true;save();addXP(150);markMission("station");markNewDone();award("b"+wk,`Linie U${wk} gemeistert`);touchStreak();sndWin();confetti();
+   ovOpen(`<div class="result"><div class="score disp stamp-anim">🛂</div><h2 class="disp">STEMPEL ${stamps()}/8!</h2>
+   <p>${right}/10 · +${150} XP · ${stamps()>=8?"<b>Alle Stempel! Das Bürgeramt wartet auf dich! 🎫</b>":`U${wk+1} ist jetzt offen.`}</p>
+   <button class="cta" onclick="stampDone()">Weiter ⭐</button></div>`);
+  }else cqFail();
+ }else if(CQ.mode==="amt"){
+  if(right>=10){award("einbuergerung","Einbürgerungstest bestanden");addXP(500);sndWin();confetti();setTimeout(confetti,600);
+   cutscene(STORY_FINALE,showCredits);
+  }else cqFail();
+ }else{
+  ovOpen(`<div class="result"><div class="score disp">${right}/${total}</div><h2 class="disp">${right===total?"Stark!":"Weiter üben!"}</h2>
+  <button class="cta" onclick="ovClose()">Weiter erkunden</button></div>`);
+ }
+ hudRefresh();
+}
+
+/* ============ STORY ============ */
+BADGE_DEFS.push({id:"b1real",icon:"🎓",label:"Die echte B1-Prüfung bestanden"});
+const STORY_INTRO=[
+ {s:"Du",t:"Fünf Jahre in Deutschland. Fünf Jahre „Ein Bier, bitte“, freundliches Nicken und Google Translate unterm Tisch. Und heute… liegt ein Brief im Kasten. Vom Bürgeramt."},
+ {s:"Der Brief 📄",t:"„Sehr geehrte:r Bewohner:in, bezüglich Ihres Antrags auf Einbürgerung teilen wir mit: Es fehlt der Nachweis <b>B1</b>. Bitte erscheinen Sie persönlich. Mit freundlichen Grüßen, Frau Yılmaz.“"},
+ {s:"Frau Yılmaz 🗂️",t:"„Ah, da sind Sie ja. Ich sehe hier: A1 bestanden — ohne zu lernen, hm? Respekt. Ehrlich. Aber ohne B1 kein Pass. Regeln sind Regeln, und ich LIEBE Regeln.“"},
+ {s:"Frau Yılmaz 🗂️",t:"„Hier ist Ihr <b>Laufzettel</b>: 8 Orte in dieser Stadt, 8 Prüfungen, 8 Stempel. Sammeln Sie alle — dann, und NUR dann, bekommen Sie den großen Test. Bei mir. Persönlich.“"},
+ {s:"Frau Yılmaz 🗂️",t:"„Fangen Sie im <b>Café Kasus</b> an, Lena wartet schon. Und… viel Glück.“ *stempelt ein leeres Blatt. Einfach aus Gewohnheit.*"},
+ {s:"Du",t:"Also gut. Eine Stadt. Acht Stempel. Ein Pass. Wie schwer kann das schon sein? <br><br><small>🎮 Laufen: WASD/Pfeile oder aufs Bild tippen · Rennen: Shift · Sprechen: E/Leertaste</small>"}
+];
+const STORY_BEATS={
+ 2:[
+  {s:"📱 Anruf: Frau Yılmaz",t:"„Zwei Stempel schon? Interessant. Die meisten geben nach dem Dativ auf. Ich habe eine Liste. Sie sind… nicht mehr auf der Liste.“ *legt auf*"},
+  {s:"Opa Klaus 👴",t:"„Ich kam vor fünfzig Jahren in diese Stadt, Kind. Den Pass habe ich nie gemacht — ich dachte immer: nächstes Jahr. Fünfzig Mal nächstes Jahr. Mach du es besser.“"}
+ ],
+ 4:[
+  {s:"📄 Brief vom Amt",t:"„Zwischenbescheid: Ihr Vorgang wurde von Stapel C auf <b>Stapel B</b> umgelagert. Dies ist ein sehr gutes Zeichen. Bitte antworten Sie NICHT auf dieses Schreiben.“"},
+  {s:"Studentin Mia 👩‍🎓",t:"„Hey, du! Ich sehe dich überall in der Stadt üben. Weißt du was? Ich habe auch angefangen, für meine Prüfung zu lernen. Wenn DU das schaffst, schaffe ich das auch.“"}
+ ],
+ 6:[
+  {s:"Nachbar Timo 👋",t:"„Sechs Stempel?! Respekt. Aber du weißt, was am Ende wartet, oder? DER Einbürgerungstest. Zwölf Fragen. Man sagt… Frau Yılmaz <b>lächelt</b> dabei. Das macht es nur schlimmer.“"},
+  {s:"Frau Yılmaz 🗂️",t:"*steht am Fenster des Bürgeramts und tut sehr überzeugend so, als hätte sie dich nicht die ganze Zeit beobachtet*"}
+ ],
+ 8:[
+  {s:"📱 Anruf: Frau Yılmaz",t:"„Alle. Acht. Stempel.“ *lange Pause* „Kommen Sie zum Bürgeramt. Es ist… so weit.“ *legt auf* *ruft sofort nochmal an* „Und bringen Sie den Laufzettel mit!“"}
+ ]
+};
+const STORY_FINALE=[
+ {s:"Frau Yılmaz 🗂️",t:"*liest deine Antworten* *schweigt* *liest nochmal* *öffnet langsam die unterste Schublade und holt den großen Stempel heraus. Den goldenen. Den, den noch nie jemand gesehen hat.*"},
+ {s:"Frau Yılmaz 🗂️",t:"<b>„ANGENOMMEN.“</b> — „In fünfzehn Jahren habe ich dieses Wort zweimal benutzt. Einmal davon aus Versehen.“ *es ist möglich, dass ihre Augen glänzen. Es ist auch möglich, dass es die Neonlampe ist.*"},
+ {s:"Draußen 🎉",t:"Die ganze Stadt wartet vor dem Amt: Lena mit Kuchen, Ali mit einer Kiste Tomaten („für dich, Sonderpreis: geschenkt!“), Petra hat extra einen Zug angehalten, Dr. Modal weint — er MUSS nicht, er WILL."},
+ {s:"Du",t:"*räusperst dich* „Ich schwöre feierlich: Ich werde den Dativ nie wieder mit dem Akkusativ verwechseln.“ *Pause* „…meistens.“ *die Menge tobt*"},
+ {s:"Opa Klaus 👴",t:"„Kind… jetzt geh. Hol dir das echte Papier. Der Termin. Die echte Prüfung. Du bist bereit — ich hab's im Gefühl. Und ich habe seit fünfzig Jahren Gefühle.“"}
+];
+let CS=null;
+function cutscene(pages,onEnd){CS={pages,i:0,onEnd:onEnd||null};csRender()}
+function csRender(){
+ const pg=CS.pages[CS.i];
+ ovOpen(`<div class="cs"><div class="cs-speaker">${pg.s}</div><p class="cs-text">${pg.t}</p>
+ <button class="cta" onclick="csNext()">${CS.i+1<CS.pages.length?"Weiter →":"✓"}</button></div>`);
+}
+function csNext(){CS.i++;if(CS.i>=CS.pages.length){const f=CS.onEnd;CS=null;if(f)f();else ovClose()}else csRender()}
+function stampDone(){
+ const n=stamps(),key="beat"+n;
+ if(STORY_BEATS[n]&&!S.storySeen[key]){S.storySeen[key]=1;save();cutscene(STORY_BEATS[n])}
+ else ovClose();
+}
+function showCredits(){
+ const acc=S.stats.ans?Math.round(S.stats.good/S.stats.ans*100):0;
+ ovOpen(`<div class="result"><div class="score disp stamp-anim">🎫</div><h2 class="disp">EINGEBÜRGERT!</h2>
+ <p>+500 XP · Die Grammatik-Stadt gehört dir.</p>
+ <div class="credits"><b>— ABSPANN —</b><br><br>Frau Yılmaz · das Amt mit Herz (tief, tief drin)<br>Lena · Kaffee &amp; Kasus<br>Ali · der Präpositionen-Händler<br>Petra · hält jeden Satz auf Gleis 2<br>Jonas · lebt in der Vergangenheit<br>Dr. Modal · kann, muss, will<br>Frau Schiller · jedes Adjektiv hat ein Ende<br>Herr Werner · Ihr Antrag wird bearbeitet<br>Maria · liefert Briefe und Pointen<br>Opa Klaus, Mia &amp; Timo · die Straße<br><br><b>Deine Statistik:</b> ${S.stats.ans} Fragen · ${acc}% richtig · ${S.xp} XP</div>
+ <p class="npc-line">„Der echte Endboss wartet nicht in dieser Stadt — er wartet im Prüfungszentrum. Und wenn der große Tag vorbei ist: Im B1-Plan wartet ein goldener Knopf auf dich.“</p>
+ <button class="cta" onclick="ovClose()">Zurück in die Stadt</button>
+ <button class="btn-ghost" style="width:100%" onclick="go('plan')">🗺️ B1-Plan öffnen</button></div>`);
+}
+/* ---- the real ending ---- */
+let B1C=false;
+function b1Won(){
+ if(!B1C){B1C=true;const b=document.getElementById("b1btn");if(b)b.textContent="Wirklich?! Bestanden?! Dann tipp nochmal! 🎉";return}
+ B1C=false;award("b1real","Die echte B1-Prüfung bestanden");go("sieg");
+}
+function renderSieg(){
+ sndWin();confetti();setTimeout(confetti,500);setTimeout(confetti,1100);
+ const days=Math.max(1,Math.round((Date.now()-new Date(S.startDate).getTime())/864e5));
+ const acc=S.stats.ans?Math.round(S.stats.good/S.stats.ans*100):0;
+ app.innerHTML=`<div class="cert">
+ <div class="eyebrow">🎓 Urkunde · echt verdient</div>
+ <h1 class="disp">B1 BESTANDEN</h1>
+ <p>Hiermit wird feierlich bestätigt: <b>Du hast es wirklich getan.</b></p>
+ <div class="cert-stats">
+  <div><b>${days}</b><span>Tage Training</span></div>
+  <div><b>${S.stats.ans}</b><span>Fragen</span></div>
+  <div><b>${acc}%</b><span>richtig</span></div>
+  <div><b>${S.xp}</b><span>XP</span></div>
+ </div>
+ <p>Vom „Ein Bier, bitte“ zum B1-Zertifikat. Der Pass ist jetzt Formsache — und Formulare kannst du ja inzwischen. 🇩🇪</p>
+ <p class="cert-sig">gez. Frau Yılmaz, Lena, Ali, Petra, Jonas, Dr. Modal, Frau Schiller, Herr Werner, Maria, Opa Klaus, Mia &amp; Timo</p>
+ <button class="cta" onclick="go('home')">Danke für alles 🎉</button>
+ </div>`;
+}
+</script>
