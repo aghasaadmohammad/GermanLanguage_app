@@ -1574,6 +1574,13 @@ function finishQuiz(){
 }
 render();
 initSync();
+/* tapped a quiz notification? show the answer right away */
+try{
+ if(typeof location!=="undefined"){
+  const m=location.search.match(/[?&]ans=([^&]+)/);
+  if(m){toast("💡 Antwort: <b>"+esc(decodeURIComponent(m[1]))+"</b> — gleich eine Runde üben?");history.replaceState(null,"","/")}
+ }
+}catch(e){}
 </script>
 <script>
 /* ============ REVISION BANK (street encounters + blitz) ============ */
