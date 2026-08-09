@@ -283,6 +283,9 @@ button:focus-visible,.opt:focus-visible{outline:2px solid var(--accent);outline-
 
 /* ---- login ---- */
 .login-input{display:block;width:100%;box-sizing:border-box;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:13px 14px;font:inherit;color:var(--ink);margin:10px 0}
+.pw-row{position:relative}
+.pw-row .login-input{padding-right:48px}
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:19px;padding:8px;line-height:1}
 .login-input:focus{outline:none;border-color:var(--accent)}
 .footer-note a{color:var(--accent);text-decoration:none}
 
@@ -1024,7 +1027,10 @@ function renderLogin(){
  <h1 class="disp">Anmelden</h1></div>
  <div class="block"><p>Dieses Konto gehört dir allein — Fortschritt, Sync und Erinnerungen laufen nur mit deiner E-Mail.</p>
  <input class="login-input" id="liEmail" type="email" placeholder="E-Mail" autocomplete="email" value="${esc(AUTH.email||"")}">
- <input class="login-input" id="liPw" type="password" placeholder="Passwort" autocomplete="current-password">
+ <div class="pw-row">
+  <input class="login-input" id="liPw" type="password" placeholder="Passwort" autocomplete="current-password">
+  <button class="pw-toggle" id="pwT" type="button" onclick="togglePw()" aria-label="Passwort anzeigen">👁</button>
+ </div>
  <div id="liMsg" style="color:var(--bad);font-size:13.5px;min-height:20px"></div>
  <button class="cta" onclick="doLogin()">Anmelden</button>
  <p style="color:var(--muted);font-size:12.5px">Zugang nur mit dem festen Passwort — du kennst es. 😉</p>
@@ -1044,6 +1050,7 @@ async function doLogin(){
  }catch(e){msg.textContent="Server nicht erreichbar — bist du auf der Railway-App?"}
 }
 function logout(){try{localStorage.removeItem("fahrplan-auth")}catch(e){}AUTH={token:"",email:""};SYNC.on=false;toast("Abgemeldet");go("home")}
+function togglePw(){const i=document.getElementById("liPw"),b=document.getElementById("pwT");if(!i)return;const show=i.type==="password";i.type=show?"text":"password";if(b)b.textContent=show?"🙈":"👁"}
 if(typeof navigator!=="undefined"&&navigator.serviceWorker&&typeof location!=="undefined"&&location.protocol.indexOf("http")===0){
  try{navigator.serviceWorker.register("/sw.js").catch(()=>{})}catch(e){}
 }
