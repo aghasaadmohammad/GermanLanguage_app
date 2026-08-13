@@ -1051,6 +1051,58 @@ async function doLogin(){
 }
 function logout(){try{localStorage.removeItem("fahrplan-auth")}catch(e){}AUTH={token:"",email:""};SYNC.on=false;toast("Abgemeldet");go("home")}
 function togglePw(){const i=document.getElementById("liPw"),b=document.getElementById("pwT");if(!i)return;const show=i.type==="password";i.type=show?"text":"password";if(b)b.textContent=show?"🙈":"👁"}
+
+/* ---- backup: export / import / server snapshots ---- */
+function renderBackup(){
+ let h=`<button class="back" onclick="go('home')">← Übersicht</button>
+ <div class="lesson-head"><div class="eyebrow">💾 Sicherung</div><h1 class="disp">Dein Fortschritt gehört dir</h1></div>
+ <div class="block"><h3>Vier Schichten Sicherheit</h3>
+ <ul><li>📱 Kopie auf jedem Gerät (localStorage)</li>
+ <li>☁️ Kopie auf dem Server (synct bei jeder Änderung)</li>
+ <li>🗓️ Automatische Server-Snapshots — die letzten 14 Tage</li>
+ <li>📄 Deine eigene Datei — Knopf unten</li></ul></div>
+ <div class="block"><h3>Manuell</h3>
+ <button class="cta" onclick="exportProgress()">📥 Fortschritt als Datei speichern</button>
+ <button class="btn-ghost" style="width:100%" onclick="document.getElementById('impFile').click()">📤 Aus Datei wiederherstellen</button>
+ <input type="file" id="impFile" accept=".json,application/json" style="display:none" onchange="importProgress(this)">
+ <p style="color:var(--muted);font-size:12.5px">Beim Import wird zuerst automatisch der aktuelle Stand als Datei gesichert.</p></div>
+ <div class="block"><h3>Server-Snapshots</h3><div id="snapList" style="color:var(--muted);font-size:14px">Lade…</div></div>`;
+ app.innerHTML=h;
+ try{
+  fetch("/api/backups",{headers:hdrs(false)}).then(r=>r.ok?r.json():[]).then(list=>{
+   const el=document.getElementById("snapList");if(!el)return;
+   el.innerHTML=list.length?list.map(b=>`<div>🗓️ ${b.name.replace("state-","").replace(".json","")} · ${(b.bytes/1024).toFixed(1)} kB</div>`).join("")
+    :"Noch keine Snapshots — sie entstehen automatisch, sobald du täglich spielst.";
+  }).catch(()=>{const el=document.getElementById("snapList");if(el)el.textContent="Nur auf der Railway-App sichtbar (mit Anmeldung)."});
+ }catch(e){}
+}
+function exportProgress(){
+ try{
+  const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="fahrplan-backup-"+todayStr()+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  toast("📥 Gespeichert — Datei ist im Download-Ordner");
+ }catch(e){toast("Export fehlgeschlagen")}
+}
+function importProgress(inp){
+ const f=inp.files&&inp.files[0];if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{
+  try{
+   const d=JSON.parse(rd.result);
+   if(!d||typeof d!=="object"||(!d.done&&!d.xp&&!d.mastery))throw 0;
+   exportProgress();
+   d.rev=Date.now();
+   localStorage.setItem(KEY,JSON.stringify(d));S=load();save();
+   toast("📤 Wiederhergestellt! XP: "+S.xp+" · Themen: "+Object.keys(S.done).length);
+   go("home");
+  }catch(e){toast("Das ist keine gültige Fahrplan-Sicherung.")}
+ };
+ rd.readAsText(f);
+ inp.value="";
+}
 if(typeof navigator!=="undefined"&&navigator.serviceWorker&&typeof location!=="undefined"&&location.protocol.indexOf("http")===0){
  try{navigator.serviceWorker.register("/sw.js").catch(()=>{})}catch(e){}
 }
@@ -1219,6 +1271,7 @@ function render(){
  else if(view.name==="stadt")startStadt();
  else if(view.name==="sieg")renderSieg();
  else if(view.name==="login")renderLogin();
+ else if(view.name==="backup")renderBackup();
  else if(view.name==="ref")app.innerHTML=REFERENCE;
 }
 
@@ -1326,6 +1379,7 @@ function renderHome(){
   <button onclick="go('netz')">🚇 Netzplan</button>
   <button onclick="go('plan')">🗺️ B1-Plan</button>
   <button onclick="go('ref')">📋 Spickzettel</button>
+  <button onclick="go('backup')">💾 Sicherung</button>
  </div>`;
  h+=`<p class="footer-note">Der Fahrplan · ${AUTH.token?`👤 ${AUTH.email} · <a href="#" onclick="logout();return false">Abmelden</a> · Sync aktiv`:`<a href="#" onclick="go('login');return false">🔒 Anmelden</a> für Sync &amp; Erinnerungen`}</p>`;
  app.innerHTML=h;

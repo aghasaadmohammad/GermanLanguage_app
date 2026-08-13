@@ -55,9 +55,34 @@ app.get("/api/state", auth, (req, res) => {
   catch (e) { res.json(null); }
 });
 
+// Before the first overwrite of each day, snapshot the previous state. Keep 14 days.
+const BDIR = path.join(DIR, "backups");
 app.put("/api/state", auth, (req, res) => {
+  try {
+    fs.mkdirSync(BDIR, { recursive: true });
+    const snap = path.join(BDIR, "state-" + new Date().toISOString().slice(0, 10) + ".json");
+    if (!fs.existsSync(snap) && fs.existsSync(FILE)) fs.copyFileSync(FILE, snap);
+    const files = fs.readdirSync(BDIR).filter(f => /^state-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort();
+    while (files.length > 14) fs.unlinkSync(path.join(BDIR, files.shift()));
+  } catch (e) { console.error("backup", e); }
   fs.writeFileSync(FILE, JSON.stringify(req.body || {}));
   res.json({ ok: true });
+});
+
+app.get("/api/backups", auth, (req, res) => {
+  try {
+    const files = fs.readdirSync(BDIR).filter(f => /^state-\d{4}-\d{2}-\d{2}\.json$/.test(f)).sort().reverse();
+    res.json(files.map(f => ({ name: f, bytes: fs.statSync(path.join(BDIR, f)).size })));
+  } catch (e) { res.json([]); }
+});
+
+app.post("/api/backups/restore", auth, (req, res) => {
+  const name = String((req.body || {}).name || "");
+  if (!/^state-\d{4}-\d{2}-\d{2}\.json$/.test(name)) return res.status(400).json({ error: "bad name" });
+  const src = path.join(BDIR, name);
+  if (!fs.existsSync(src)) return res.status(404).json({ error: "not found" });
+  fs.copyFileSync(src, FILE);
+  res.json({ ok: true, restored: name });
 });
 
 // ---- Web Push: daily reminder with a rotating micro-question ----
